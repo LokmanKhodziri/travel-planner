@@ -43,7 +43,6 @@ Never point staging at the production database. Never commit `.env` files.
 | Variable | Required | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | Yes | Public API URL baked into the build |
-| `UPLOADTHING_TOKEN` | For uploads | Valid UploadThing token |
 
 ### Domain/cookie rule
 
@@ -150,15 +149,19 @@ HEALTH_URLS="http://localhost:4000/health/ready,http://localhost:3000/api/health
 ## 6. Email and uploads
 - Configure `RESEND_API_KEY` and `EMAIL_FROM` before launch.
 - Without Resend, verification/reset links are only logged in non-production.
-- Configure a valid `UPLOADTHING_TOKEN` for avatar and manual cover uploads.
-- Users can still paste a direct image URL if uploads are unavailable.
+- Uploads use the Neon Object Storage `uploads` bucket through the API.
+- The bucket must be `public_read` so avatar and trip-cover URLs load directly. Objects use unguessable keys.
+- Set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` and `NEON_OBJECT_STORAGE_BUCKET` on the API.
+- `neon deploy` provisions the bucket and pulls branch credentials.
+- Verify storage with `npm run test:storage` (uploads, lists and reads back a small text file).
+- Users can still paste a direct image URL if object storage is unavailable.
 
 ---
 
 ## 7. Deployment configs
 
-- `render.yaml` defines the API web service, health check, build/start commands and required env keys. Set the `sync: false` values in the Render dashboard.
-- `travel-planner-web/vercel.json` sets the Next.js framework and Singapore region. Set `NEXT_PUBLIC_API_URL` and the Sentry/UploadThing keys in Vercel.
+- `render.yaml` defines the API web service, health check, build/start commands and required env keys. Set the `sync: false` values in the Render dashboard, including Neon Object Storage credentials.
+- `travel-planner-web/vercel.json` sets the Next.js framework and Singapore region. Set `NEXT_PUBLIC_API_URL` and the Sentry keys in Vercel.
 - The Render build runs `prisma migrate deploy` before starting the API.
 - The web build must run with the production `NEXT_PUBLIC_API_URL`; changing it requires a rebuild.
 

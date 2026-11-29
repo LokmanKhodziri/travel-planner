@@ -35,6 +35,7 @@ The product bet stays the same:
 - [x] Group expenses: travelers, payer, equal split, settle-up
 - [x] Prayer depth: calculation method, Asr madhab, high-latitude rule, Hijri date, Qibla
 - [x] Community trust signals for mosques/Halal places: confirm/report, counts, last confirmed
+- [x] Neon Object Storage image uploads for avatars and trip covers
 - [ ] Official/owner verification and moderation queue
 - [ ] Custom expense shares / receipt photos
 - [x] CI workflow for web + API typecheck/lint/build
@@ -244,7 +245,7 @@ A deployed app is not a portfolio by itself. Add:
 - Geoapify: 3,000 credits/day; cache and limit recommendations.
 - MapLibre/OpenFreeMap: no key.
 - Sentry/Upstash: free tiers.
-- UploadThing: usage-based; keep image sizes small.
+- Neon Object Storage: included with the Neon branch; watch storage and egress.
 
 A realistic beta can run for near-zero monthly cost if you keep the Google
 dependencies out and cache aggressively.

@@ -18,7 +18,7 @@ These are in the app today and are not part of the improvement backlog.
 | Planner | Timed activities, recommendations, travel-time estimates |
 | Money | Expenses by category, trip budget (JSON category limits) |
 | Muslim features | Prayer times (Aladhan), nearby mosques & Halal (Google Places) |
-| Media / maps | UploadThing trip images, Google Maps tab, 3D globe |
+| Media / maps | Neon Object Storage trip images, Google Maps tab, 3D globe |
 | Admin | Summary, users, trips, locations, live nearby admin views |
 | Health | `GET /health` returns `{ ok: true }` |
 | Local DX | Turbopack root pinned in `next.config.ts` so the extra home-folder lockfile warning is silenced |
@@ -188,3 +188,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | Playwright E2E | Added a browser smoke test covering signup, manual cover URL, trip creation, travelers/expense settle-up, sharing, guest suggestion, link revocation, data export and account deletion. Added Playwright config that starts API/web, plus a CI job with a disposable Postgres service and migrations. Verified the full flow passes in ~12s and cleans up its test account. |
 | 2026-11-29 | Observability + deploy runbook | Added request IDs and structured API logs, `/health/live`, `/health/ready` and `/health` with version/uptime, production env warnings, web `/api/health`, root error/global-error/404 pages, and `DEPLOYMENT.md` covering environments, secrets, migrations, monitors, release and rollback. |
 | 2026-11-29 | Sentry, uptime, deploy configs | Added optional Sentry for web/server/API, security headers, scheduled health checks with `scripts/check-health.mjs` and a GitHub Actions uptime workflow, plus Render and Vercel deployment configs. Removed all outstanding web lint warnings. |
+| 2026-11-29 | Neon Object Storage | Replaced UploadThing with a Neon Object Storage `uploads` bucket. Added an authenticated API multipart upload route, switched avatar/cover uploads to it, changed the bucket to `public_read`, added AWS/Neon env wiring, removed UploadThing packages/routes, and verified uploads, public reads, listing and Next Image rendering. |
