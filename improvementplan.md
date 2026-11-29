@@ -121,10 +121,13 @@ string in production.
 
 ### 6. Trip sharing with roles
 
-**Status:** Not started  
-**Depends on:** item 4 (`TripMember`)
+**Status:** Done
 
-Viewer / editor / owner. Replace `trip.userId === me` with an ACL check on every trip route.
+**Done:** Owners can add an existing account by email as `EDITOR` or `VIEWER`,
+change roles, and remove people. Members can leave. Every trip, location,
+activity, budget and expense route checks the membership role: owners manage,
+editors edit, viewers read. The trip header and tabs hide actions a role cannot
+use, and the Locations list is read-only for viewers.
 
 ---
 
@@ -207,3 +210,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | OAuth error UX | Added readable login-page messages for Google/GitHub cancellation, missing provider accounts and session failures. Verified on production at mobile size without breaking email login. |
 | 2026-11-29 | Trip membership model | Added `TripRole` and `TripMember`, backfilled all trips with their creator as `OWNER`, and made trip/location/activity/budget/expense routes check membership. Dropped the unused `VerificationToken` model. Applied and verified the migration on production (58 trips → 58 owners) after confirming Render's live build command does not run migrations. |
 | 2026-11-29 | API pagination + pooling | Added `page`/`limit` pagination to the admin users, trips and locations endpoints, updated the admin dashboard with per-section controls, and bounded the Prisma `pg` pool with `DATABASE_POOL_MAX`. Verified production totals (35 users, 58 trips, 176 locations) and page-2 navigation. |
+| 2026-11-29 | Role-based trip sharing | Owners can invite existing accounts as editors or viewers, change roles, remove members, and members can leave. Enforced membership ACLs across trips, locations, activities, budgets and expenses; the trip UI hides actions and shows a read-only Locations list for viewers. Verified owner, editor and viewer behavior in the API and a browser. |
