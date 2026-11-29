@@ -79,7 +79,14 @@ These are in the app today and are not part of the improvement backlog.
 
 ### 4. Data-model hardening
 
-**Status:** In progress (money is now `Decimal(12,2)`, key indexes added; `TripMember`, `BudgetLine`, and email verification remain)
+**Status:** Done
+
+**Done:** money uses `Decimal(12,2)` and key indexes are in place. `TripMember
+(tripId, userId, role)` now exists and every existing trip was backfilled with
+its creator as `OWNER`; trip routes check membership instead of `Trip.userId`.
+`TripBudget.categoryBudgets` stays as validated JSON (the plan's stated
+alternative), and the unused `VerificationToken` model was dropped in favour of
+`EmailVerificationToken`.
 
 **Why:** Schema choices that will hurt as soon as you add sharing, reporting, or real money.
 
@@ -193,3 +200,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | Dependency security | Cleared all `npm audit` findings in both projects. API: Express 4.22.3, Prisma 7.10.1, `effect` override 3.22.5 (20 → 0). Web: Next.js 16.4.6 plus transitive build-dependency fixes (22 → 0). Verified Prisma generate, unit tests, typecheck, lint and production builds, and merged the API fix to `master` so Render picks it up. |
 | 2026-11-29 | Cross-origin OAuth | Fixed Google/GitHub login on the split Vercel + Render deployment. The API callback now hands the session to the web app in the URL fragment, and the web callback exchanges it for HttpOnly cookies on the web origin. Added unit tests and verified the exchange in a real browser. |
 | 2026-11-29 | OAuth error UX | Added readable login-page messages for Google/GitHub cancellation, missing provider accounts and session failures. Verified on production at mobile size without breaking email login. |
+| 2026-11-29 | Trip membership model | Added `TripRole` and `TripMember`, backfilled all trips with their creator as `OWNER`, and made trip/location/activity/budget/expense routes check membership. Dropped the unused `VerificationToken` model. Applied and verified the migration on production (58 trips → 58 owners) after confirming Render's live build command does not run migrations. |

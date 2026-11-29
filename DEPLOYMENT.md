@@ -80,6 +80,11 @@ npm run build
 npm start
 ```
 
+> **Render:** `npm run db:migrate` must be part of the service's **build
+> command**. `render.yaml` includes it, but manually-created services can
+> drift. Apply migrations before the new API instance starts; a code deploy
+> without them leaves routes querying tables that do not exist yet.
+
 ### Web
 
 ```bash
