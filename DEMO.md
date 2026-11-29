@@ -108,7 +108,21 @@ Line:
 
 ---
 
-## 7. Admin and operations (40s)
+## 7. Trip memories (30s)
+
+1. Open **Photos**.
+2. Click a photo to open the viewer; edit a caption.
+3. As owner/editor, point out **Choose photo** and delete.
+4. Sign in as the viewer: photos are visible, but there is no upload or delete.
+5. Mention files live in Neon Object Storage and deletion removes the object.
+
+Line:
+
+> “The memories stay with the plan, and the same role rules apply.”
+
+---
+
+## 8. Admin and operations (40s)
 
 1. Open **Admin**.
 2. Show users/trips/locations with pagination.
@@ -124,7 +138,7 @@ Line:
 
 ---
 
-## 8. Mobile pass (30s)
+## 9. Mobile pass (30s)
 
 Repeat the trip overview and Planner at 390px width. Show:
 
@@ -135,7 +149,7 @@ Repeat the trip overview and Planner at 390px width. Show:
 
 ---
 
-## 9. Close (20s)
+## 10. Close (20s)
 
 > “Musafir-Go is a production-shaped PWA: role-based sharing, offline edits,
   optimistic locking, a job queue and a deploy runbook. The next step is beta
