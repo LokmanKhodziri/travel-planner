@@ -42,13 +42,26 @@ Never point staging at the production database. Never commit `.env` files.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Yes | Public API URL baked into the build |
+| `NEXT_PUBLIC_API_URL` | Yes | Public API URL baked into the build; with the same-origin proxy use `https://your-web-domain/backend` |
+| `API_PROXY_TARGET` | For cross-site deploys | Server-only rewrite target, e.g. `https://api.onrender.com` |
 
 ### Domain/cookie rule
 
 `COOKIE_DOMAIN` is required when the web app and API are on **different
 subdomains** (`app.example.com` + `api.example.com`). They must be same-site.
 For localhost, leave it empty.
+
+**No custom domain (Vercel + Render default):** use the same-origin proxy.
+
+- Vercel `NEXT_PUBLIC_API_URL=https://your-web.vercel.app/backend`
+- Vercel `API_PROXY_TARGET=https://your-api.onrender.com`
+- Keep Render's `FRONTEND_URL`/`CORS_ORIGINS` pointing at the web URL.
+- Redeploy the web app after changing `NEXT_PUBLIC_API_URL` or
+  `API_PROXY_TARGET`.
+
+This makes `/backend/*` rewrite to Render and keeps auth cookies on the web
+origin, so Next.js server components can read them. OAuth callbacks still work
+best with custom subdomains because the provider redirects directly to the API.
 
 ---
 
@@ -161,14 +174,14 @@ HEALTH_URLS="http://localhost:4000/health/ready,http://localhost:3000/api/health
 ## 7. Deployment configs
 
 - `render.yaml` defines the API web service, health check, build/start commands and required env keys. Set the `sync: false` values in the Render dashboard, including Neon Object Storage credentials.
-- `travel-planner-web/vercel.json` sets the Next.js framework and Singapore region. Set `NEXT_PUBLIC_API_URL` and the Sentry keys in Vercel.
+- `travel-planner-web/vercel.json` sets the Next.js framework and Singapore region. Set `NEXT_PUBLIC_API_URL` and the Sentry keys in Vercel. For cross-site deployments, also set `API_PROXY_TARGET` and use the `/backend` URL described above.
 - The Render build runs `prisma migrate deploy` before starting the API.
 - The web build must run with the production `NEXT_PUBLIC_API_URL`; changing it requires a rebuild.
 
 ## 8. Security checklist
 - `JWT_SECRET` is long, random and unique per environment.
 - `COOKIE_SECURE` is not `false` in production.
-- `COOKIE_DOMAIN` is configured for subdomains.
+- `COOKIE_DOMAIN` is configured for subdomains, or the web uses the same-origin `/backend` proxy.
 - CORS allows only the real web origins.
 - `TRUST_PROXY` matches the host/proxy setup so rate limits use real IPs.
 - Rate limits are single-instance in-memory; use Redis/Upstash before scaling
