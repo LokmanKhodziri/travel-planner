@@ -83,10 +83,10 @@ npm run build
 npm start
 ```
 
-> **Render:** migrations run automatically when the API starts
-> (`prestart` → `prisma migrate deploy`). The build command can also run them;
-> both are idempotent. If a migration fails, the new process does not start, so
-> the previous instance keeps serving traffic.
+> **Render:** `npm run db:migrate` must be part of the service's **build
+> command**. A `prestart` hook was tried and removed: the Render runtime could
+> not run the Prisma CLI, so the service failed to start and kept the previous
+> instance. The build command is the reliable place for migrations.
 
 ### Web
 
@@ -104,8 +104,7 @@ Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
 ## 4. Database migrations and backups
 
 - Migrations live in `travel-planner-api/prisma/migrations`.
-- `npm start` runs `prestart` → `prisma migrate deploy` automatically. You can
-  still run `npm run db:migrate` explicitly during a build.
+- Apply with `npm run db:migrate` **before** starting the new API build.
 - The baseline migration is already marked applied on the current database.
 - Test a restore from a Neon backup before relying on it.
 - Do not run `prisma db push` in production.

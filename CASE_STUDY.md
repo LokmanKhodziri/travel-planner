@@ -31,6 +31,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Sharing | View-only links, guest suggestions, owner inbox |
 | Roles | Owner / editor / viewer with server-enforced ACLs |
 | Money | Multi-currency expenses, payer/split, settle-up, budgets |
+| Calendar | Download the trip and its activities as an ICS file |
 | Muslim features | Prayer times, Qibla, nearby mosques and Halal places |
 | Offline | Today pack, local-first activity and expense edits, reconnect sync |
 | Accounts | Email/password, Google/GitHub OAuth, verification, reset, export, deletion |
@@ -161,8 +162,9 @@ prayer, nearby and map already load per tab.
    failed because of cookie scope, not credentials.
 2. **Migrations must be part of the deploy contract.** Render's live build
    command did not run `prisma migrate deploy`, so a code deploy once left the
-   API querying a missing table. `npm start` now applies pending migrations via
-   a `prestart` hook before serving traffic.
+   API querying a missing table. A `prestart` hook was attempted, but the Render
+   runtime could not run the Prisma CLI and the service failed to start. The
+   reliable step is the build command: `npx prisma migrate deploy`.
 3. **Hydration is a timezone problem.** Activity times rendered in local time
    on the client and UTC on the server. The fix keeps local time and suppresses
    the mismatch on that line.
