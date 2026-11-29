@@ -37,6 +37,8 @@ Never point staging at the production database. Never commit `.env` files.
 | `EMAIL_FROM` | Recommended | e.g. `Musafir-Go <no-reply@example.com>` |
 | `GEOAPIFY_API_KEY` | Recommended | Maps, places, geocoding, photos |
 | `TRUST_PROXY` | Behind a proxy | `true` or the number of trusted hops |
+| `JOB_WORKER_ENABLED` | No | In-process background worker; defaults to `true` |
+| `JOB_POLL_INTERVAL_MS` | No | Queue poll interval in ms; defaults to `1500` |
 | `APP_VERSION` | Optional | Release label exposed by health checks |
 
 ### Web
@@ -113,6 +115,17 @@ Rollback strategy:
 2. Prefer forward-only migrations; avoid destructive changes in one deploy.
 3. If a migration must be reverted, restore the database snapshot and redeploy
    the previous build. Never edit an applied migration file.
+
+### Background jobs
+
+Slow provider fan-out runs through a Postgres-backed `EnrichmentJob` queue.
+
+- The API runs the worker in-process (`JOB_WORKER_ENABLED=true`, default).
+- `POST /api/trips/:tripId/enrichment/recommendations` → `202 { jobId }`
+- `GET /api/jobs/:jobId` → status, result and error
+- Jobs retry with exponential backoff and are deleted after 7 days.
+- Multiple API instances are safe: workers claim rows with
+  `FOR UPDATE SKIP LOCKED`.
 
 ---
 

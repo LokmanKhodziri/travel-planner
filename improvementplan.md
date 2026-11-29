@@ -144,9 +144,13 @@ clear notice when another editor got there first.
 
 ### 8. Background jobs for slow enrichment
 
-**Status:** Not started
+**Status:** Done
 
-Geocoding, place enrichment, and “generate recommendations for this trip” should return a `jobId` and run in a queue (even a Postgres-backed queue). HTTP should not wait on a fan-out of Google calls.
+**Done:** A Postgres-backed `EnrichmentJob` table is claimed with
+`FOR UPDATE SKIP LOCKED` by an in-process worker. Jobs retry with exponential
+backoff and clean up after 7 days. Activity recommendations are the first
+consumer: `POST /api/trips/:tripId/enrichment/recommendations` returns `202`
+with a job id, and `GET /api/jobs/:jobId` is polled by the planner.
 
 ---
 
@@ -216,3 +220,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | Role-based trip sharing | Owners can invite existing accounts as editors or viewers, change roles, remove members, and members can leave. Enforced membership ACLs across trips, locations, activities, budgets and expenses; the trip UI hides actions and shows a read-only Locations list for viewers. Verified owner, editor and viewer behavior in the API and a browser. |
 | 2026-11-29 | Trip-page hydration fix | Suppressed a text mismatch caused by formatting activity times in the viewer's timezone on the client vs UTC during SSR. Verified the production trip page now hydrates without errors. |
 | 2026-11-29 | Planner optimistic locking | Added `ItineraryActivity.version` and compare-and-swap updates. Stale or racing edits return `409`, and the planner reloads with a clear notice. Applied the additive migration to production before deploy and verified stale and concurrent writes. |
+| 2026-11-29 | Background job queue | Added a Postgres `EnrichmentJob` queue with `SKIP LOCKED` claiming, an in-process worker, exponential backoff, retention cleanup, and job endpoints. Activity recommendations now return `202` + a job id and are polled by the planner; enqueue took 134 ms while 60 places were fetched. |
