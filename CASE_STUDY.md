@@ -162,11 +162,11 @@ prayer, nearby and map already load per tab.
 
 1. **A green local build is not a deployment.** The first production login
    failed because of cookie scope, not credentials.
-2. **Migrations must be part of the deploy contract.** Render's live build
-   command did not run `prisma migrate deploy`, so a code deploy once left the
-   API querying a missing table. A `prestart` hook was attempted, but the Render
-   runtime could not run the Prisma CLI and the service failed to start. The
-   reliable step is the build command: `npx prisma migrate deploy`.
+2. **Migrations need a direct connection.** Render's build did run
+   `prisma migrate deploy`, but Neon's pooled connection left Prisma's advisory
+   lock held. Later builds timed out with `P1002` and kept the previous
+   instance. `prisma.config.ts` now uses the direct Neon URL for the CLI, and
+   the stale lock was cleared.
 3. **Hydration is a timezone problem.** Activity times rendered in local time
    on the client and UTC on the server. The fix keeps local time and suppresses
    the mismatch on that line.

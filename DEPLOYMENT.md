@@ -25,7 +25,8 @@ Never point staging at the production database. Never commit `.env` files.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `DATABASE_URL` | Yes | Neon/Postgres URL with TLS (use the pooled Neon URL in production) |
+| `DATABASE_URL` | Yes | Neon/Postgres pooled URL with TLS |
+| `DATABASE_URL_UNPOOLED` | For migrations | Direct Neon URL; the CLI derives it from `DATABASE_URL` when unset |
 | `DATABASE_POOL_MAX` | No | Max Postgres connections per API instance; defaults to `5` |
 | `JWT_SECRET` | Yes | Long random value; rotate only with a plan |
 | `FRONTEND_URL` | Yes | Public web URL, e.g. `https://app.example.com` |
@@ -83,10 +84,10 @@ npm run build
 npm start
 ```
 
-> **Render:** `npm run db:migrate` must be part of the service's **build
-> command**. A `prestart` hook was tried and removed: the Render runtime could
-> not run the Prisma CLI, so the service failed to start and kept the previous
-> instance. The build command is the reliable place for migrations.
+> **Render:** the build must run `npm run db:migrate` before `npm start`. The
+> live service does. Migrations use the direct Neon connection (see
+> `prisma.config.ts`); running them through the pooled URL can leave Prisma's
+> advisory lock held and make the next build fail with `P1002`.
 
 ### Web
 
@@ -104,7 +105,11 @@ Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
 ## 4. Database migrations and backups
 
 - Migrations live in `travel-planner-api/prisma/migrations`.
-- Apply with `npm run db:migrate` **before** starting the new API build.
+- Apply with `npm run db:migrate` in the build, before the new API starts.
+- `prisma.config.ts` uses the direct Neon URL (or `DATABASE_URL_UNPOOLED`) for
+  the CLI, so PgBouncer cannot leave the advisory lock behind.
+- If a build still reports `P1002`, terminate the idle session holding advisory
+  lock `72707369` and redeploy.
 - The baseline migration is already marked applied on the current database.
 - Test a restore from a Neon backup before relying on it.
 - Do not run `prisma db push` in production.
