@@ -168,9 +168,13 @@ endpoint remains for existing consumers. The shell also stops exposing
 
 ### 10. Offline / PWA itinerary
 
-**Status:** Not started
+**Status:** Done
 
-Local-first activities and expenses, sync when the network returns. Differentiator for a travel app.
+**Done:** Activity and expense creates, updates and deletes queue in
+localStorage while offline, appear immediately, and replay on reconnect.
+Creates carry an idempotent client id, planner updates use the optimistic-lock
+version, and conflicts reload the latest data. The PWA banner shows pending,
+syncing and error states with a manual Sync action.
 
 ---
 
@@ -226,3 +230,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | Planner optimistic locking | Added `ItineraryActivity.version` and compare-and-swap updates. Stale or racing edits return `409`, and the planner reloads with a clear notice. Applied the additive migration to production before deploy and verified stale and concurrent writes. |
 | 2026-11-29 | Background job queue | Added a Postgres `EnrichmentJob` queue with `SKIP LOCKED` claiming, an in-process worker, exponential backoff, retention cleanup, and job endpoints. Activity recommendations now return `202` + a job id and are polled by the planner; enqueue took 134 ms while 60 places were fetched. |
 | 2026-11-29 | Split trip-page reads | Added a trip shell endpoint (metadata, locations, role, counts) and moved activity loading client-side so the initial trip payload no longer grows with the planner. The overview shows loading/error states, the offline pack waits for activities, and share tokens are no longer exposed to editors or viewers. |
+| 2026-11-30 | Offline-first planner | Added a durable offline mutation queue for activity and expense creates/updates/deletes, idempotent client ids, reconnect replay, conflict handling, and PWA sync status. Verified offline additions sync after reconnect in both local and production browsers. |
