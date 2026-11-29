@@ -1,0 +1,23 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Check production health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check health endpoints
+        env:
+          HEALTH_URLS: ${{ vars.PRODUCTION_API_HEALTH_URL }},${{ vars.PRODUCTION_WEB_HEALTH_URL }}
+        run: node scripts/check-health.mjs

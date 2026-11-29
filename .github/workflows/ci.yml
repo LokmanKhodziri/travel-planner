@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    name: Web (typecheck, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: travel-planner-web
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: travel-planner-web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  api:
+    name: API (typecheck, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: travel-planner-api
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      JWT_SECRET: ci-only-not-a-real-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: travel-planner-api/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: musafir_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/musafir_test?schema=public
+      JWT_SECRET: e2e-only-not-a-real-secret
+      FRONTEND_URL: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      PORT: 4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            travel-planner-api/package-lock.json
+            travel-planner-web/package-lock.json
+      - name: Install API dependencies
+        working-directory: travel-planner-api
+        run: npm ci
+      - name: Install web dependencies
+        working-directory: travel-planner-web
+        run: npm ci
+      - name: Prepare database
+        working-directory: travel-planner-api
+        run: npx prisma generate && npx prisma migrate deploy
+      - name: Build API
+        working-directory: travel-planner-api
+        run: npm run build
+      - name: Build web
+        working-directory: travel-planner-web
+        run: npm run build
+      - name: Install Chromium
+        working-directory: travel-planner-web
+        run: npx playwright install --with-deps chromium
+      - name: Run E2E
+        working-directory: travel-planner-web
+        run: npm run test:e2e

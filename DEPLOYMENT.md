@@ -1,0 +1,206 @@
+# Musafir-Go deployment runbook
+
+Last updated: 29 November 2026
+
+This is the practical checklist for running Musafir-Go outside localhost. It
+assumes the current architecture: Next.js web + Express/Prisma API + PostgreSQL.
+
+---
+
+## 1. Environments
+
+| Environment | Purpose | Database | Secrets |
+|---|---|---|---|
+| Local | Development | Local/Neon dev DB | `.env` files |
+| Staging | Pre-production testing | Separate Neon branch/database | Staging secrets |
+| Production | Real users | Production Neon DB | Production secrets only |
+
+Never point staging at the production database. Never commit `.env` files.
+
+---
+
+## 2. Required configuration
+
+### API
+
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | Yes | Neon/Postgres URL with TLS |
+| `JWT_SECRET` | Yes | Long random value; rotate only with a plan |
+| `FRONTEND_URL` | Yes | Public web URL, e.g. `https://app.example.com` |
+| `API_URL` | Recommended | Public API URL, e.g. `https://api.example.com` |
+| `CORS_ORIGINS` | Recommended | Comma-separated allowed web origins |
+| `COOKIE_DOMAIN` | For subdomains | e.g. `.example.com` so web + API share auth cookies |
+| `COOKIE_SECURE` | No | Defaults to `true` in production |
+| `RESEND_API_KEY` | For email | Verification and password-reset delivery |
+| `EMAIL_FROM` | Recommended | e.g. `Musafir-Go <no-reply@example.com>` |
+| `GEOAPIFY_API_KEY` | Recommended | Maps, places, geocoding, photos |
+| `TRUST_PROXY` | Behind a proxy | `true` or the number of trusted hops |
+| `APP_VERSION` | Optional | Release label exposed by health checks |
+
+### Web
+
+| Variable | Required | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Yes | Public API URL baked into the build |
+| `UPLOADTHING_TOKEN` | For uploads | Valid UploadThing token |
+
+### Domain/cookie rule
+
+`COOKIE_DOMAIN` is required when the web app and API are on **different
+subdomains** (`app.example.com` + `api.example.com`). They must be same-site.
+For localhost, leave it empty.
+
+---
+
+## 3. Build and start
+
+### API
+
+```bash
+cd travel-planner-api
+npm ci
+npx prisma generate
+npm run db:migrate        # prisma migrate deploy
+npm run build
+npm start
+```
+
+### Web
+
+```bash
+cd travel-planner-web
+npm ci
+npm run build
+npm start
+```
+
+Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
+
+---
+
+## 4. Database migrations and backups
+
+- Migrations live in `travel-planner-api/prisma/migrations`.
+- Apply with `npm run db:migrate` **before** starting the new API build.
+- The baseline migration is already marked applied on the current database.
+- Test a restore from a Neon backup before relying on it.
+- Do not run `prisma db push` in production.
+
+Rollback strategy:
+
+1. Keep the previous API build available.
+2. Prefer forward-only migrations; avoid destructive changes in one deploy.
+3. If a migration must be reverted, restore the database snapshot and redeploy
+   the previous build. Never edit an applied migration file.
+
+---
+
+## 5. Health checks and monitoring
+
+| Service | Endpoint | Expected |
+|---|---|---|
+| API liveness | `GET /health/live` | `200` |
+| API readiness | `GET /health/ready` | `200` with `database: "up"` |
+| Web | `GET /api/health` | `200` |
+
+Set uptime monitors for:
+
+- API `/health/ready` every 1–2 minutes
+- Web `/api/health` every 1–2 minutes
+- Alert after 2 consecutive failures
+- Alert on `5xx` rate and p95 latency in hosting logs
+
+The API adds `X-Request-Id` to every response. Include it when reporting a bug.
+Failures and slow requests (>= 1.5s) are logged as JSON with the request ID.
+
+### Error monitoring
+
+Sentry is wired in for both apps and stays disabled until a DSN is configured:
+
+- Web: `NEXT_PUBLIC_SENTRY_DSN` (browser), `SENTRY_DSN` (server/edge)
+- API: `SENTRY_DSN`
+- Optional: `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE`
+
+Web captures error-boundary exceptions and server request errors; the API
+captures uncaught Express errors with the request ID and route. Existing route
+handlers still log their own caught errors as structured JSON.
+
+If you do not use Sentry, leave the DSNs empty. The app runs normally and logs
+locally.
+
+### Scheduled uptime checks
+
+`.github/workflows/uptime.yml` runs `scripts/check-health.mjs` every 15 minutes.
+Configure these repository variables:
+
+- `PRODUCTION_API_HEALTH_URL` → `https://api.example.com/health/ready`
+- `PRODUCTION_WEB_HEALTH_URL` → `https://app.example.com/api/health`
+
+A failing check fails the workflow, which can trigger GitHub failure
+notifications. Run the same script locally:
+
+```bash
+HEALTH_URLS="http://localhost:4000/health/ready,http://localhost:3000/api/health" \
+  node scripts/check-health.mjs
+```
+
+---
+
+## 6. Email and uploads
+- Configure `RESEND_API_KEY` and `EMAIL_FROM` before launch.
+- Without Resend, verification/reset links are only logged in non-production.
+- Configure a valid `UPLOADTHING_TOKEN` for avatar and manual cover uploads.
+- Users can still paste a direct image URL if uploads are unavailable.
+
+---
+
+## 7. Deployment configs
+
+- `render.yaml` defines the API web service, health check, build/start commands and required env keys. Set the `sync: false` values in the Render dashboard.
+- `travel-planner-web/vercel.json` sets the Next.js framework and Singapore region. Set `NEXT_PUBLIC_API_URL` and the Sentry/UploadThing keys in Vercel.
+- The Render build runs `prisma migrate deploy` before starting the API.
+- The web build must run with the production `NEXT_PUBLIC_API_URL`; changing it requires a rebuild.
+
+## 8. Security checklist
+- `JWT_SECRET` is long, random and unique per environment.
+- `COOKIE_SECURE` is not `false` in production.
+- `COOKIE_DOMAIN` is configured for subdomains.
+- CORS allows only the real web origins.
+- `TRUST_PROXY` matches the host/proxy setup so rate limits use real IPs.
+- Rate limits are single-instance in-memory; use Redis/Upstash before scaling
+  horizontally.
+- Database backups and restore have been tested.
+- Privacy and terms pages are linked from the footer.
+- Account export and deletion have been smoke-tested.
+- Dependencies are audited and updated.
+- No secrets are committed.
+
+---
+
+## 9. Release flow
+
+1. Run CI: web/API typecheck, lint, unit tests, build, Playwright E2E.
+2. Apply migrations to staging.
+3. Deploy API staging, then web staging.
+4. Run the staging smoke checklist:
+   - Sign up/login
+   - Create a trip with each cover mode
+   - Add an expense and check settle-up
+   - Share a trip and leave a suggestion
+   - Export and delete a test account
+   - Check `/health/ready` and `/api/health`
+5. Apply migrations to production.
+6. Deploy API production, then web production.
+7. Watch error logs and uptime for 15 minutes.
+8. Keep the previous builds available for rollback.
+
+---
+
+## 10. Known operational limitations
+
+- Rate limits are in-memory and single-instance; use Redis/Upstash before scaling.
+- No background job queue.
+- No automated database backup verification.
+- No native mobile app or push notification delivery.
+- Actual staging/production provisioning still requires hosting and database accounts.

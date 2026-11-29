@@ -1,0 +1,190 @@
+# Musafir-Go improvement plan
+
+Status key: **Done** · **In progress** · **Not started**
+
+Update this file whenever an item is started or finished. Implement **one numbered item at a time**, in order.
+
+---
+
+## Already completed (current product)
+
+These are in the app today and are not part of the improvement backlog.
+
+| Area | What exists |
+|---|---|
+| Stack | Next.js 16 web app + Express API + Prisma 7 + PostgreSQL |
+| Auth | Email/password signup & login, Google/GitHub OAuth, JWT cookie, logout |
+| Trips | CRUD trips, saved locations, drag-and-drop order |
+| Planner | Timed activities, recommendations, travel-time estimates |
+| Money | Expenses by category, trip budget (JSON category limits) |
+| Muslim features | Prayer times (Aladhan), nearby mosques & Halal (Google Places) |
+| Media / maps | UploadThing trip images, Google Maps tab, 3D globe |
+| Admin | Summary, users, trips, locations, live nearby admin views |
+| Health | `GET /health` returns `{ ok: true }` |
+| Local DX | Turbopack root pinned in `next.config.ts` so the extra home-folder lockfile warning is silenced |
+
+---
+
+## Improvement backlog
+
+### 1. Session rewrite — access JWT + hashed refresh token
+
+**Status:** Done (schema pushed; restart API and sign in again)
+
+**Why:** JWT lasts 7 days but the DB session is a sliding 10 minutes. Every authenticated request does `session.findUnique` + `session.update`. Users get logged out while planning, and the API writes to Postgres on every click.
+
+**Do:**
+
+- Access token: short-lived JWT (30 minutes). `requireAuth` verifies the JWT and loads the user; it does **not** update `Session`
+- Refresh token: random opaque value, stored **hashed** in `Session.refreshTokenHash`, 7-day lifetime, rotated on `POST /auth/refresh`
+- Logout revokes the refresh session (`POST /auth/logout` with `{ refreshToken }`)
+- Frontend stores `jwt` (30 min) and `refresh` (7 days), retries once on 401
+- Next.js middleware refreshes an expired access token on navigation
+- Admin settings show access-token minutes and refresh-token days
+
+**Done when:** Login/OAuth/logout still work; opening trips no longer extends a 10-minute DB session; `requireAuth` does not write to `Session`.
+
+---
+
+### 2. Cache Google Places, Distance Matrix, and Aladhan
+
+**Status:** Done
+
+**Why:** Discover / nearby / travel times / prayer times call third parties live. `findNearbyActivities` can fire 8–12 Google requests per click. Quota and latency will fail before CPU does.
+
+**Do:**
+
+- In-memory LRU cache (800 entries) with TTL and in-flight coalescing so parallel requests share one Google/Aladhan call
+- Keys: rounded lat/lng + type/radius (places), date + method (prayer), origin/dest/mode (travel), normalized input (autocomplete/geocode)
+- TTLs: places 12h, prayer 1 day, travel 3h, autocomplete 15 min, geocode 24h
+- `fetchWithTimeout` (8s) on all Google/Aladhan/geocode HTTP calls so a hung provider cannot stall Express
+- Failures are not cached; empty `ZERO_RESULTS` lists are
+
+---
+
+### 3. Rate-limit expensive routes
+
+**Status:** Done
+
+**Why:** One user (or a load test) can burn the Google bill and starve everyone else.
+
+**Do:**
+
+- Per-user in-memory limiter (after auth) on `/nearby/*`, `/activity-recommendations`, `/travel-times`, admin nearby pages: **30/min**
+- Place autocomplete `/places/search`: **60/min**
+- `/api/trips` and `/api/auth/me` are not limited
+- 429 response includes `Retry-After` and `X-RateLimit-*` headers
+
+---
+
+### 4. Data-model hardening
+
+**Status:** In progress (money is now `Decimal(12,2)`, key indexes added; `TripMember`, `BudgetLine`, and email verification remain)
+
+**Why:** Schema choices that will hurt as soon as you add sharing, reporting, or real money.
+
+**Do:**
+
+- Store money as integer cents (or `Decimal`), not `Float`
+- Add indexes: `Trip.userId`, `ItineraryActivity (tripId, startTime)`, `Location (tripId, order)`, `Session.userId`, `Session.expires`
+- Introduce `TripMember (tripId, userId, role)` instead of trips being 1:1 with a user
+- Replace unstructured `TripBudget.categoryBudgets` JSON with a `BudgetLine` table (or keep JSON but validate it)
+- Implement email verification using existing `VerificationToken`, or drop the unused model
+
+---
+
+### 5. Production-shaped API
+
+**Status:** In progress (DB health check, trusted proxy, and Zod request validation done; logging, pagination, pooling remaining)
+
+**Do:**
+
+- Structured logs + `requestId`
+- Health check that pings **Postgres**, not only `{ ok: true }`
+- Pagination on admin lists and large trip/activity lists
+- Request validation with Zod
+- Neon **pooled** connection string + Prisma/`pg` pool limit
+
+---
+
+### 6. Trip sharing with roles
+
+**Status:** Not started  
+**Depends on:** item 4 (`TripMember`)
+
+Viewer / editor / owner. Replace `trip.userId === me` with an ACL check on every trip route.
+
+---
+
+### 7. Optimistic locking on the planner
+
+**Status:** Not started
+
+Add `version` (or compare-and-swap on `updatedAt`) for `ItineraryActivity` so two people dragging the timeline cannot silently overwrite each other. WebSockets only if live cursors are required later.
+
+---
+
+### 8. Background jobs for slow enrichment
+
+**Status:** Not started
+
+Geocoding, place enrichment, and “generate recommendations for this trip” should return a `jobId` and run in a queue (even a Postgres-backed queue). HTTP should not wait on a fan-out of Google calls.
+
+---
+
+### 9. Split trip-page reads
+
+**Status:** Not started
+
+Keep a small “trip shell” endpoint. Load planner / expenses / prayer / nearby per tab (partially true today — finish that pattern so one payload does not grow forever).
+
+---
+
+### 10. Offline / PWA itinerary
+
+**Status:** Not started
+
+Local-first activities and expenses, sync when the network returns. Differentiator for a travel app.
+
+---
+
+## Out of scope (do not do yet)
+
+- Microservices, Kafka, Kubernetes, event sourcing
+- Load-testing Google Places or Aladhan
+- Splitting auth / maps / prayer into separate deploys
+
+---
+
+## Implementation log
+
+| Date | Item | Result |
+|---|---|---|
+| 2026-08-28 | Plan written | Backlog created from system-design review |
+| 2026-08-28 | 1. Session rewrite | Schema pushed. Access JWT 30m + hashed refresh 7d. Sign in again after API restart. |
+| 2026-08-28 | 2. External API cache | In-memory LRU + 8s timeouts on Places, Distance Matrix, Aladhan, Geocoding. |
+| 2026-08-28 | 3. Rate limits | 30/min nearby+travel, 60/min autocomplete, per user. |
+| 2026-11-26 | Auth/ops hardening | Strict `JWT_SECRET`, login/signup rate limits, refresh grace window (no random logouts), session revocation on password change, DB health check, `dotenv` production fix, `TRUST_PROXY`, Next `proxy.ts` rename, working ESLint flat config. |
+| 2026-11-26 | Validation/data model | Zod schemas on auth, trips, locations, activities, expenses, budget, places, and nearby/query params. Prisma indexes on Trip/Activity/Location/Expense; money moved from `Float` to `Decimal(12,2)` (applied with `db push`) with number serialization for the web client. |
+| 2026-11-26 | Geoapify provider | Auto-selects Geoapify when `GEOAPIFY_API_KEY` is set for places, mosque/halal/activity search, autocomplete, geocoding/reverse geocoding, and routing travel times; Google remains the fallback. Verified mosque/halal/recommendation routes and country resolution with a live Geoapify key. |
+| 2026-11-26 | Nearby now | Context-aware Nearby tab: today's-plan/GPS/trip-area modes, 1/5/15 km radii, mosques/halal/explore tabs, prayer/meal-aware tab suggestions, retry/partial-failure handling, and coordinate-aware halal/activity endpoints. |
+| 2026-11-26 | Route nearby + MapLibre | Added today's-route corridor search (Geoapify polyline places), 250/500/1000 m buffers, and replaced the Google Maps tab with MapLibre + OpenFreeMap, including a bundled worker for Turbopack. |
+| 2026-11-27 | Mobile, landing, FX | Mobile polish (compact today stats, wrapped trip tabs, natural planner scrolling), new landing page focused on prayer/Halal/mobile/FX, and multi-currency expenses converted using the historical rate for each expense date. |
+| 2026-11-27 | UI revamp foundation | Blue primary action colour, shared `PageHeader`, mobile bottom navigation (Today/Trips/Globe/Profile), shared field styles, dashboard/trips/profile header cleanup, and a written UI revamp plan in `UI_REVAMP_PLAN.md`. |
+| 2026-11-27 | UI final polish | Compact mobile trip actions, collapsible globe destinations, mobile nearby mode select, planner micro-text, skip link/focus styles, responsive admin containment, skeletons, Geoapify trip-cover proxy, and 390/768/1440 regression pass. |
+| 2026-11-27 | Dark mode | Added system-aware dark theme with a navbar toggle, persisted preference, dark palette overrides for cards/forms/tinted panels, and verified dashboard, trips, trip detail, nearby, expenses, landing and login. |
+| 2026-11-27 | View-only sharing | Added `Trip.shareToken`, owner enable/revoke endpoints, public read-only trip route, share dialog, and a mobile-friendly `/shared/[token]` guest itinerary page. Verified enable → public view → revoke → 404. |
+| 2026-11-28 | PWA offline today pack | Added installable manifest/icons, production service worker, offline banner with dismiss, and a self-contained `/offline.html` viewer. Trip pages now cache the plan, today’s prayer times, expenses, budget and last-viewed nearby places in `localStorage`; verified offline fallback for an app route and desktop/mobile light + dark rendering. |
+| 2026-11-28 | Guest suggestions | Added `GuestSuggestion` model, public suggestion GET/POST routes with a 5-per-10-minute IP write limit, owner resolve/reopen/delete endpoints, a guest composer with per-activity context on `/shared/[token]`, an owner suggestions inbox inside the share dialog, and a badge for open suggestions. Verified guest post → public list → owner resolve/reopen, and desktop/mobile layouts. |
+| 2026-11-29 | Production auth hardening | Added email verification with resend banner, one-hour password reset links, account deletion with cascade, HttpOnly `jwt`/`refresh` cookies, optional shared `COOKIE_DOMAIN`, Resend email delivery with console/dev fallback, and `User.tokenVersion` so password changes/resets invalidate access tokens immediately. Verified signup → verify → forgot → reset → delete through both API and browser flows. |
+| 2026-11-29 | Group expenses | Added trip travelers, `paidBy` and `splitBetween` on expenses, a traveler editor, payer/split controls in the add-expense form, and a greedy “who owes whom” settle-up summary in the display currency. Verified API storage, equal-split math, desktop/mobile layouts and cleanup. |
+| 2026-11-29 | CI | Added `.github/workflows/ci.yml` running web typecheck/lint/build and API typecheck/build on push and pull request. |
+| 2026-11-29 | Prayer depth | Added per-user `prayerMethod`, `asrSchool` and `highLatitudeRule`, sent them to Aladhan, returned Hijri dates, added profile prayer settings, and added a Qibla-bearing card to the prayer tab. Verified method changes alter Fajr/Asr and the UI renders method, madhab, Hijri and Qibla on desktop/mobile. |
+| 2026-11-29 | Community place trust | Added `PlaceVerification` with one verdict per user per place, authenticated GET/POST endpoints, and confirm/report controls on mosque and Halal cards with community labels, counts and last-confirmed dates. Verified upsert, counting, 401 without auth, persistence and mobile layout; cleaned test votes. |
+| 2026-11-29 | Profile + Globe UI revamp | Rebuilt the profile around a hero identity card, verification/role badges, a four-stat strip, reorganized account/security/shortcut sections, a compact avatar upload control and a sidebar danger zone. Revamped the globe with a dark hero and live stats, primary actions plus compact view toggles, selected-trip overlays, a cleaner filter and a numbered destination list. Verified desktop/mobile/dark layouts with no overflow. |
+| 2026-11-29 | Trip cover chooser | Rebuilt the new-trip cover section with three modes: automatic map preview, destination photo lookup (Geoapify Place Details + Wikipedia fallback) and manual upload/direct URL. Added `imageCredit`/`imageCreditUrl` storage, credit overlays on covers, and verified photo, map and URL flows end-to-end including cleanup. |
+| 2026-11-29 | Tests + migrations | Extracted the expense settle-up algorithm into a pure helper, added 22 unit tests across web and API (`node:test`), wired `npm test` into CI, generated a baseline Prisma migration, marked it applied, and confirmed `prisma migrate status` is clean. |
+| 2026-11-29 | Privacy, terms, export | Added `/privacy` and `/terms`, linked them from the landing footer, and added `GET /api/auth/me/export` plus a Profile → Your data download that includes account, trips, expenses, suggestions and trust votes. |
+| 2026-11-29 | Playwright E2E | Added a browser smoke test covering signup, manual cover URL, trip creation, travelers/expense settle-up, sharing, guest suggestion, link revocation, data export and account deletion. Added Playwright config that starts API/web, plus a CI job with a disposable Postgres service and migrations. Verified the full flow passes in ~12s and cleans up its test account. |
+| 2026-11-29 | Observability + deploy runbook | Added request IDs and structured API logs, `/health/live`, `/health/ready` and `/health` with version/uptime, production env warnings, web `/api/health`, root error/global-error/404 pages, and `DEPLOYMENT.md` covering environments, secrets, migrations, monitors, release and rollback. |
+| 2026-11-29 | Sentry, uptime, deploy configs | Added optional Sentry for web/server/API, security headers, scheduled health checks with `scripts/check-health.mjs` and a GitHub Actions uptime workflow, plus Render and Vercel deployment configs. Removed all outstanding web lint warnings. |

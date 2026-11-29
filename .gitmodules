@@ -1,0 +1,6 @@
+[submodule "travel-planner-api"]
+	path = travel-planner-api
+	url = https://github.com/LokmanKhodziri/travel-planner-api.git
+[submodule "travel-planner-web"]
+	path = travel-planner-web
+	url = https://github.com/LokmanKhodziri/travel-planner-web.git
