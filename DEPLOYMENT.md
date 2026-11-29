@@ -25,7 +25,8 @@ Never point staging at the production database. Never commit `.env` files.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `DATABASE_URL` | Yes | Neon/Postgres URL with TLS |
+| `DATABASE_URL` | Yes | Neon/Postgres URL with TLS (use the pooled Neon URL in production) |
+| `DATABASE_POOL_MAX` | No | Max Postgres connections per API instance; defaults to `5` |
 | `JWT_SECRET` | Yes | Long random value; rotate only with a plan |
 | `FRONTEND_URL` | Yes | Public web URL, e.g. `https://app.example.com` |
 | `API_URL` | Recommended | Public API URL, e.g. `https://api.example.com` |

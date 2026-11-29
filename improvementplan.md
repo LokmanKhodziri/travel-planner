@@ -102,7 +102,12 @@ alternative), and the unused `VerificationToken` model was dropped in favour of
 
 ### 5. Production-shaped API
 
-**Status:** In progress (DB health check, trusted proxy, and Zod request validation done; logging, pagination, pooling remaining)
+**Status:** Done
+
+**Done:** structured logs and `requestId`, database-backed health checks, Zod
+request validation, paginated admin lists (`page`/`limit`, capped at 100), and a
+bounded Postgres pool via `DATABASE_POOL_MAX`. Use Neon's pooled connection
+string in production.
 
 **Do:**
 
@@ -201,3 +206,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | Cross-origin OAuth | Fixed Google/GitHub login on the split Vercel + Render deployment. The API callback now hands the session to the web app in the URL fragment, and the web callback exchanges it for HttpOnly cookies on the web origin. Added unit tests and verified the exchange in a real browser. |
 | 2026-11-29 | OAuth error UX | Added readable login-page messages for Google/GitHub cancellation, missing provider accounts and session failures. Verified on production at mobile size without breaking email login. |
 | 2026-11-29 | Trip membership model | Added `TripRole` and `TripMember`, backfilled all trips with their creator as `OWNER`, and made trip/location/activity/budget/expense routes check membership. Dropped the unused `VerificationToken` model. Applied and verified the migration on production (58 trips → 58 owners) after confirming Render's live build command does not run migrations. |
+| 2026-11-29 | API pagination + pooling | Added `page`/`limit` pagination to the admin users, trips and locations endpoints, updated the admin dashboard with per-section controls, and bounded the Prisma `pg` pool with `DATABASE_POOL_MAX`. Verified production totals (35 users, 58 trips, 176 locations) and page-2 navigation. |
