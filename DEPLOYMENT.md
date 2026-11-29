@@ -60,8 +60,10 @@ For localhost, leave it empty.
   `API_PROXY_TARGET`.
 
 This makes `/backend/*` rewrite to Render and keeps auth cookies on the web
-origin, so Next.js server components can read them. OAuth callbacks still work
-best with custom subdomains because the provider redirects directly to the API.
+origin, so Next.js server components can read them. OAuth also works without a
+custom domain: the API callback redirects to the web `/auth/callback` with the
+session in the URL fragment, and the web app exchanges it for HttpOnly cookies
+on its own origin.
 
 ---
 
