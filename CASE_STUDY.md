@@ -148,6 +148,8 @@ prayer, nearby and map already load per tab.
   helpers, job backoff, offline client ids
 - Playwright smoke flow: signup, covers, expenses, sharing, suggestions,
   export, deletion
+- axe accessibility audit: fails on serious or critical WCAG 2.1 AA issues
+  across login, dashboard and a trip page
 - Playwright collaboration flow: invite/viewer → editor → leave; offline
   activity/expense sync
 - GitHub Actions: API tests, web tests, production builds, E2E against a

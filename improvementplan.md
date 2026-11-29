@@ -235,3 +235,4 @@ syncing and error states with a manual Sync action.
 | 2026-11-30 | Automatic migrations (reverted) | Tried a `prestart` hook to apply migrations on start. It worked locally but prevented the Render service from starting, so it was reverted. Migrations stay in the build command. |
 | 2026-11-30 | Security headers | Added HSTS, Cross-Origin-Opener-Policy and X-Permitted-Cross-Domain-Policies, and disabled X-Powered-By. Verified the headers on the production web deployment. |
 | 2026-11-30 | Calendar export | Added an authenticated ICS endpoint and a Calendar button for every trip role. The file contains a trip-wide event plus timed activities; owner and viewer access are covered in E2E. |
+| 2026-11-30 | Accessibility audit | Added an axe Playwright audit for login, dashboard and the trip page, failing on serious or critical WCAG 2.1 AA issues. Fixed inactive tab and active nav contrast. Full E2E suite: 4/4. |
