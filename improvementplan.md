@@ -156,9 +156,13 @@ with a job id, and `GET /api/jobs/:jobId` is polled by the planner.
 
 ### 9. Split trip-page reads
 
-**Status:** Not started
+**Status:** Done
 
-Keep a small “trip shell” endpoint. Load planner / expenses / prayer / nearby per tab (partially true today — finish that pattern so one payload does not grow forever).
+**Done:** `GET /api/trips/:id/shell` returns metadata, locations, role and
+counts only. The web trip page uses it for first paint and loads activities
+client-side; expenses, prayer and nearby already load per tab. The full trip
+endpoint remains for existing consumers. The shell also stops exposing
+`shareToken` to editors and viewers.
 
 ---
 
@@ -221,3 +225,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | Trip-page hydration fix | Suppressed a text mismatch caused by formatting activity times in the viewer's timezone on the client vs UTC during SSR. Verified the production trip page now hydrates without errors. |
 | 2026-11-29 | Planner optimistic locking | Added `ItineraryActivity.version` and compare-and-swap updates. Stale or racing edits return `409`, and the planner reloads with a clear notice. Applied the additive migration to production before deploy and verified stale and concurrent writes. |
 | 2026-11-29 | Background job queue | Added a Postgres `EnrichmentJob` queue with `SKIP LOCKED` claiming, an in-process worker, exponential backoff, retention cleanup, and job endpoints. Activity recommendations now return `202` + a job id and are polled by the planner; enqueue took 134 ms while 60 places were fetched. |
+| 2026-11-29 | Split trip-page reads | Added a trip shell endpoint (metadata, locations, role, counts) and moved activity loading client-side so the initial trip payload no longer grows with the planner. The overview shows loading/error states, the offline pack waits for activities, and share tokens are no longer exposed to editors or viewers. |
