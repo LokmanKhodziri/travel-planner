@@ -133,9 +133,12 @@ use, and the Locations list is read-only for viewers.
 
 ### 7. Optimistic locking on the planner
 
-**Status:** Not started
+**Status:** Done
 
-Add `version` (or compare-and-swap on `updatedAt`) for `ItineraryActivity` so two people dragging the timeline cannot silently overwrite each other. WebSockets only if live cursors are required later.
+**Done:** `ItineraryActivity` has a `version` column. PATCH uses compare-and-swap,
+bumps the version on success, and returns `409` with the current row for stale or
+racing writes. The planner sends the version on every update and reloads with a
+clear notice when another editor got there first.
 
 ---
 
@@ -212,3 +215,4 @@ Local-first activities and expenses, sync when the network returns. Differentiat
 | 2026-11-29 | API pagination + pooling | Added `page`/`limit` pagination to the admin users, trips and locations endpoints, updated the admin dashboard with per-section controls, and bounded the Prisma `pg` pool with `DATABASE_POOL_MAX`. Verified production totals (35 users, 58 trips, 176 locations) and page-2 navigation. |
 | 2026-11-29 | Role-based trip sharing | Owners can invite existing accounts as editors or viewers, change roles, remove members, and members can leave. Enforced membership ACLs across trips, locations, activities, budgets and expenses; the trip UI hides actions and shows a read-only Locations list for viewers. Verified owner, editor and viewer behavior in the API and a browser. |
 | 2026-11-29 | Trip-page hydration fix | Suppressed a text mismatch caused by formatting activity times in the viewer's timezone on the client vs UTC during SSR. Verified the production trip page now hydrates without errors. |
+| 2026-11-29 | Planner optimistic locking | Added `ItineraryActivity.version` and compare-and-swap updates. Stale or racing edits return `409`, and the planner reloads with a clear notice. Applied the additive migration to production before deploy and verified stale and concurrent writes. |
