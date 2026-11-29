@@ -1,0 +1,34 @@
+# Musafir-Go
+
+A production-shaped travel planner for Muslim travellers: day-by-day planning,
+prayer times, mosques and Halal places, role-based sharing, group expenses and
+offline-first edits.
+
+**Live:** https://musafirgo.vercel.app
+
+| Document | What it covers |
+|---|---|
+| [`CASE_STUDY.md`](./CASE_STUDY.md) | Architecture, hard problems and production lessons |
+| [`DEMO.md`](./DEMO.md) | A 6–8 minute walkthrough script |
+| [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Environments, migrations, health checks and release steps |
+| [`improvementplan.md`](./improvementplan.md) | The backlog and what shipped |
+
+## Stack
+
+- **Web:** Next.js App Router, React 19, Tailwind, MapLibre, PWA
+- **API:** Express, Prisma 7, Zod, Passport
+- **Data:** Neon Postgres, Neon Object Storage
+- **Deploy:** Vercel (web) + Render (API), GitHub Actions CI
+
+## Workspace layout
+
+```text
+travel-planner/
+├── travel-planner-web/   # Next.js PWA
+├── travel-planner-api/   # Express + Prisma API
+├── DEPLOYMENT.md
+├── CASE_STUDY.md
+└── DEMO.md
+```
+
+Both apps have their own README with local setup instructions.

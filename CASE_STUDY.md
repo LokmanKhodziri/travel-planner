@@ -1,0 +1,191 @@
+# Musafir-Go — case study
+
+A production-shaped travel planner for Muslim travellers, built as a
+Next.js PWA and an Express/Prisma API, deployed on Vercel + Render with Neon
+Postgres and Neon Object Storage.
+
+**Live:** https://musafirgo.vercel.app
+
+---
+
+## The problem
+
+Most trip planners stop at a list of places. A real trip needs:
+
+- a day-by-day plan with travel time between stops
+- prayer times, mosques and Halal food around each stop
+- shared itineraries with real permissions, not just a public link
+- expenses that can be split between travellers
+- something that still works when the signal drops
+
+Musafir-Go is a focused answer to that, not a generic itinerary generator.
+
+---
+
+## What it does
+
+| Area | Capability |
+|---|---|
+| Trips | CRUD, covers, saved places, map, 3D globe |
+| Planner | Timed activities, travel-time estimates, drag ordering, day moves |
+| Sharing | View-only links, guest suggestions, owner inbox |
+| Roles | Owner / editor / viewer with server-enforced ACLs |
+| Money | Multi-currency expenses, payer/split, settle-up, budgets |
+| Muslim features | Prayer times, Qibla, nearby mosques and Halal places |
+| Offline | Today pack, local-first activity and expense edits, reconnect sync |
+| Accounts | Email/password, Google/GitHub OAuth, verification, reset, export, deletion |
+| Admin | Users, trips, locations, live nearby places, integration status |
+
+---
+
+## Architecture
+
+```text
+Browser (Next.js PWA)
+  │
+  ├─ /backend/*  ──rewrite──▶  Render API  ──▶  Neon Postgres
+  │                                  │
+  │                                  ├─▶ Neon Object Storage (uploads)
+  │                                  ├─▶ Geoapify / OpenFreeMap / Aladhan
+  │                                  └─▶ in-process job worker
+  │
+  ├─ localStorage offline pack + mutation queue
+  └─ service worker (app shell + offline page)
+```
+
+- **Web:** Next.js App Router, React 19, Tailwind, MapLibre
+- **API:** Express, Prisma 7, Zod, Passport
+- **Data:** Neon Postgres, pooled connection, Prisma migrations
+- **Media:** Neon Object Storage (`public_read` bucket, uploads through the API)
+- **Deploy:** Vercel (web), Render (API), GitHub Actions CI
+
+---
+
+## Hard problems and how they were solved
+
+### 1. Cross-site auth on `vercel.app` + `onrender.com`
+
+Login succeeded on the API but the Vercel server could not read the cookies,
+because they belonged to the Render host.
+
+**Fix:** a same-origin `/backend/*` rewrite on Vercel. The browser only talks to
+the web origin, cookies live there, and Next server components can read the
+session. Documented in `DEPLOYMENT.md`.
+
+### 2. OAuth after the proxy
+
+Google/GitHub still redirect to the API callback. Setting cookies there does not
+help the web origin.
+
+**Fix:** the callback redirects to `/auth/callback` with the session in the URL
+**fragment**; the web page exchanges it for `HttpOnly` cookies on its own origin.
+Fragments are not sent to servers or in `Referer`, and the page removes them
+immediately.
+
+### 3. Roles without breaking existing trips
+
+Sharing started as a view-only token. Real collaboration needed permissions.
+
+**Fix:** `TripMember (tripId, userId, role)` with a backfill of every existing
+trip to its creator as `OWNER`. Every trip, location, activity, budget and
+expense route checks membership. The UI hides actions a role cannot use:
+owners manage, editors edit, viewers read.
+
+### 4. Two editors on one timeline
+
+Dragging one activity while someone else edits it silently overwrote changes.
+
+**Fix:** `ItineraryActivity.version` with compare-and-swap updates. A stale or
+racing write returns `409` with the current row; the planner reloads and shows a
+notice instead of overwriting.
+
+### 5. Offline edits without duplicates
+
+An offline create can succeed on the server but lose the response.
+
+**Fix:** client-generated `clientId` on activities and expenses, unique in the
+database. A retried create returns the existing row. The browser keeps a
+`localStorage` mutation queue, coalesces create→edit→delete, replays on
+reconnect, and uses the activity version for conflicts.
+
+### 6. Slow provider fan-out
+
+Recommendations can make 8–12 provider calls per location; holding the HTTP
+request open was fragile.
+
+**Fix:** a Postgres-backed `EnrichmentJob` queue claimed with
+`FOR UPDATE SKIP LOCKED` by an in-process worker. Exponential backoff, terminal
+failure, retention cleanup. `POST /enrichment/recommendations` returns `202` and
+the planner polls `GET /api/jobs/:jobId`.
+
+### 7. A trip payload that kept growing
+
+The trip page loaded every location and activity on every visit.
+
+**Fix:** `GET /api/trips/:id/shell` returns metadata, locations, role and counts.
+The page paints from the shell and loads activities client-side. Expenses,
+prayer, nearby and map already load per tab.
+
+---
+
+## Security and privacy
+
+- `HttpOnly`, `Secure`, `SameSite` cookies; short access token + rotating refresh
+- Token versioning so password changes revoke sessions
+- Per-user and per-IP rate limits on auth and provider routes
+- Zod validation on every write
+- Email verification, password reset, data export, account deletion
+- Share tokens only returned to owners
+- Uploads validated and stored outside the app server
+- Optional Sentry, request IDs, structured logs, DB-backed health checks
+
+---
+
+## Testing and CI
+
+- Unit tests: password hashing, token hashing, validation, pagination, role
+  helpers, job backoff, offline client ids
+- Playwright smoke flow: signup, covers, expenses, sharing, suggestions,
+  export, deletion
+- Playwright collaboration flow: invite/viewer → editor → leave; offline
+  activity/expense sync
+- GitHub Actions: API tests, web tests, production builds, E2E against a
+  disposable Postgres service
+- Uptime workflow hits the production health endpoints
+
+---
+
+## Production lessons
+
+1. **A green local build is not a deployment.** The first production login
+   failed because of cookie scope, not credentials.
+2. **Migrations must be part of the deploy contract.** Render's live build
+   command did not run `prisma migrate deploy`, so a code deploy once left the
+   API querying a missing table. Migrations are now applied and verified
+   explicitly; the build command should include `npm run db:migrate`.
+3. **Hydration is a timezone problem.** Activity times rendered in local time
+   on the client and UTC on the server. The fix keeps local time and suppresses
+   the mismatch on that line.
+4. **Small UI stacking bugs matter.** The offline banner initially covered a
+   dialog's submit button. Modals now sit above it.
+5. **Least privilege applies to share tokens.** Adding viewers exposed the
+   owner's share token in the full trip response; it is now owner-only.
+
+---
+
+## What I would do next
+
+- Booking import / calendar sync
+- Shared photo memories after a trip
+- Offline map regions
+- A native shell (Expo) once beta usage justifies it
+- Move provider enrichment to a dedicated worker if traffic grows
+
+---
+
+## Links
+
+- Deployment: [`DEPLOYMENT.md`](./DEPLOYMENT.md)
+- Improvement log: [`improvementplan.md`](./improvementplan.md)
+- Demo script: [`DEMO.md`](./DEMO.md)
+- API: https://travel-planner-api-jeu3.onrender.com/health/ready
