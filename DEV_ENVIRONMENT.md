@@ -16,6 +16,19 @@ The development web domain is attached to the Vercel project
 `travel-planner-web-dev`, which deploys the `dev` branch. The API service
 `musafir-go-api-dev` deploys the `dev` branch of `travel-planner-api`.
 
+## Current status
+
+- [x] Neon `dev` branch created, migrated and seeded with demo data
+- [x] Vercel project `travel-planner-web-dev` created
+- [x] `musafirgo-dev.lokmankhodziri.com` attached and verified
+- [x] Vercel env: dev web URL and `/backend` proxy target
+- [x] `dev` branches created for workspace, API and web
+- [x] CI runs on `main` and `dev`
+- [ ] Render `musafir-go-api-dev` service (one-time manual step below)
+
+Until the Render service exists, `https://musafirgo-dev.lokmankhodziri.com/backend/*`
+returns Render's `no-server` 404. The web shell itself is live.
+
 ## Branch workflow
 
 ```text
@@ -96,10 +109,12 @@ If the Render URL is different, update `API_PROXY_TARGET` and redeploy.
 A blueprint is committed at `travel-planner-api/render.yaml` on the `dev`
 branch. Create the service once:
 
-1. Render Dashboard -> **New** -> **Blueprint**.
+1. Open <https://dashboard.render.com/blueprints/new>.
 2. Select `LokmanKhodziri/travel-planner-api` and branch `dev`.
 3. Use the `render.yaml` in the repository root.
-4. Fill the secret values when prompted:
+4. Choose the Singapore region and the Free plan if prompted.
+5. Fill the secret values when prompted. Copy the two Neon URLs from
+   `.env.dev.local` in the workspace root:
 
 | Variable | Value |
 |---|---|
