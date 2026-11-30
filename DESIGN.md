@@ -115,7 +115,9 @@ The trip page is the product's home. The cover carries the trip title like a
 magazine spread; actions stay quiet pills; tabs use the primary emerald; and
 the overview pairs trip facts and notes with a day-by-day summary card. The
 planner, expenses, prayer, nearby and map panels inherit the same warm palette
-rather than reverting to blue SaaS chrome.
+rather than reverting to blue SaaS chrome. Activity cards use a serif title, a
+single action row and a soft emerald rail; expenses use serif amounts and
+category chips; the mobile day selector is a 2×2 grid so no day is hidden.
 
 ---
 
