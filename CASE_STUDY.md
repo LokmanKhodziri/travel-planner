@@ -46,7 +46,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Templates | Duplicate a trip's itinerary and budget without copying expenses or photos |
 | Muslim features | Prayer times, Qibla, nearby mosques and Halal places |
 | Offline | Today pack, local-first activity and expense edits, reconnect sync |
-| Accounts | Email/password, Google/GitHub OAuth, verification, reset, export, deletion |
+| Accounts | Email/password, Google/Facebook OAuth, verification, reset, export, deletion |
 | Admin | Users, trips, locations, live nearby places, integration status |
 
 ---
@@ -113,7 +113,7 @@ session. Documented in `DEPLOYMENT.md`.
 
 ### 2. OAuth after the proxy
 
-Google/GitHub still redirect to the API callback. Setting cookies there does not
+Google/Facebook still redirect to the API callback. Setting cookies there does not
 help the web origin.
 
 **Fix:** the callback redirects to `/auth/callback` with the session in the URL
