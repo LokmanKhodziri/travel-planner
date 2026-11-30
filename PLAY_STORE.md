@@ -43,6 +43,8 @@ WHAT YOU CAN DO
 • Plan a trip before you know the dates, keep candidate date windows with target
   fares, and set the real dates when the deal is right
 • Import a calendar or paste a flight/hotel confirmation into the planner
+• Follow other travellers, share a public profile and get a nudge when someone
+  follows you
 
 BUILT FOR THE DAY ITSELF
 Open today's plan for the next stop, the next prayer, nearby Halal food, travel
@@ -55,6 +57,13 @@ expenses, photos and suggestions from Profile → Danger zone.
 
 Musafir-Go is an independent travel planning project. Always verify prayer
 times, Halal status, opening hours and travel advisories with official sources.
+```
+
+**What's new (1.0.0)**
+
+```text
+First release: prayer-aware itineraries, Halal and mosque discovery, shared
+budgets, offline maps, and a travelers directory with follow notifications.
 ```
 
 **Category:** Travel & Local
@@ -75,7 +84,7 @@ times, Halal status, opening hours and travel advisories with official sources.
 |---|---|
 | App icon 512×512 | `android/play-store/icon-512.png` |
 | Feature graphic 1024×500 | `android/play-store/feature-graphic.png` |
-| Phone screenshots (5 × 1080×1920) | `android/play-store/screenshots/01-dashboard.png` … `05-expenses.png` |
+| Phone screenshots (6 × 1080×1920) | `android/play-store/screenshots/01-dashboard.png` … `06-start-here.png` |
 
 ---
 
