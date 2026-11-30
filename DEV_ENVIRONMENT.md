@@ -39,7 +39,8 @@ CI runs for pushes to `main` and `dev`, and for every pull request.
 - The branch is schema-only and was seeded with the dev admin and 10 demo trips.
 - Production data is never copied into development.
 
-Get the development connection strings when configuring Render:
+The local, git-ignored file `.env.dev.local` contains the dev database URLs and
+admin credentials. It is not committed. Get the connection strings again with:
 
 ```bash
 neon connection-string dev --project-id wispy-grass-65269026 --pooled --prisma
