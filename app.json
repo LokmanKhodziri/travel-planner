@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Musafir-Go",
-    "slug": "travel-planner",
+    "slug": "musafir-go",
     "version": "1.0.0",
     "android": {
       "package": "app.musafirgo.twa"
     },
     "extra": {
       "eas": {
-        "projectId": "176c246f-acaf-4c90-bfed-67a1a6b389e9"
+        "projectId": "890e6e47-1076-44a0-91ab-4136e2e0a103"
       }
     }
   }
