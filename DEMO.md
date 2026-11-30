@@ -23,6 +23,7 @@ then repeat one flow at mobile width to show the responsive layout.
 > signal.”
 
 Show the dashboard and open **Osaka & Nara: Street Food and Deer Parks**.
+For a new account, point out the **Start here** guide and the **Explore a sample trip** button.
 
 ---
 

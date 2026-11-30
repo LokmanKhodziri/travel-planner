@@ -97,7 +97,7 @@ without one-off overrides.
 |---|---|
 | Landing | Serif hero, arch photography, inline prayer timeline, arched destination cards |
 | Navbar | Transparent parchment, serif wordmark, saffron active underline |
-| Dashboard | "Assalamu alaikum" brand panel with journey stats, photo-led recent trips |
+| Dashboard | "Assalamu alaikum" brand panel with journey stats, photo-led recent trips, and a first-run guide with a sample trip |
 | Trip list | Full-bleed covers, editorial titles, day badge, quiet actions |
 | Trip detail | Cinematic cover with serif title, pill actions, pill tabs, editorial overview and a day-by-day summary |
 | Globe | Deep-emerald hero, warm route arcs, editorial sidebar and warm map controls |
