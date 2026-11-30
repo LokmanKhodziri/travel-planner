@@ -142,6 +142,9 @@ Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
 - If a build still reports `P1002`, terminate the idle session holding advisory
   lock `72707369` and redeploy.
 - The baseline migration is already marked applied on the current database.
+- `20261201120000_username_and_follows` adds public usernames and the follow
+  graph. Existing accounts are backfilled with a generated handle the next time
+  they load their profile or sign in, so no manual step is required.
 - Test a restore from a Neon backup before relying on it.
 - Do not run `prisma db push` in production.
 
