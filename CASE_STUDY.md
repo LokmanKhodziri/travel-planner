@@ -32,6 +32,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Roles | Owner / editor / viewer with server-enforced ACLs |
 | Money | Multi-currency expenses, payer/split, settle-up, budgets |
 | Calendar | Download the trip and its activities as an ICS file |
+| Import | Bring events from an `.ics` file into the planner |
 | Photos | Per-trip gallery backed by Neon Object Storage, with caption and member permissions |
 | Templates | Duplicate a trip's itinerary and budget without copying expenses or photos |
 | Muslim features | Prayer times, Qibla, nearby mosques and Halal places |
