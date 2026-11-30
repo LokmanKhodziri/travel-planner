@@ -103,7 +103,8 @@ without one-off overrides.
 | Globe | Deep-emerald hero, warm route arcs, editorial sidebar and warm map controls |
 | Login | Split editorial panel with an arch photo and a prayer chip |
 | Account flows | Shared auth shell with a serif title, icon tile and paper grain |
-| Admin | Editorial header, quiet nav, serif section titles and stat numbers |
+| Admin | Editorial header, quiet nav, serif section titles, stat numbers and a feedback inbox |
+| Profile | Beta feedback card and a shared feedback dialog with a success state |
 | Legal | A 3xl reading column with serif section headings |
 | Mobile | Parchment tab bar with a saffron active indicator |
 | Print | Light, ink-on-paper itinerary with no navigation or actions |

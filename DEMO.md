@@ -23,7 +23,7 @@ then repeat one flow at mobile width to show the responsive layout.
 > signal.”
 
 Show the dashboard and open **Osaka & Nara: Street Food and Deer Parks**.
-For a new account, point out the **Start here** guide and the **Explore a sample trip** button.
+For a new account, point out the **Start here** guide and the **Explore a sample trip** button. Use the speech-bubble icon in the header to send a feedback note, then show it in **Admin → Feedback**.
 
 ---
 

@@ -36,6 +36,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Booking import | Paste a flight, hotel or train confirmation, preview the parsed stops, then add them to the planner |
 | Offline map | Download the map around a trip's stops; styles, labels and vector tiles are served from the cache when the signal drops, and visited pages reopen offline |
 | Onboarding | A first-run guide and a one-click sample trip (Osaka, Nara & Kyoto) with stops, activities and a budget |
+| Feedback | In-app beta feedback from the navbar or profile, stored with the current page and shown in the admin inbox |
 | Print | Clean printable itinerary with a Save-as-PDF action |
 | Import | Bring events from an `.ics` file into the planner |
 | Photos | Per-trip gallery backed by Neon Object Storage, with caption and member permissions |
