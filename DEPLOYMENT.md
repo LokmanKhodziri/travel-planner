@@ -11,9 +11,13 @@ assumes the current architecture: Next.js web + Express/Prisma API + PostgreSQL.
 
 | Environment | Purpose | Database | Secrets |
 |---|---|---|---|
-| Local | Development | Local/Neon dev DB | `.env` files |
+| Local | Local development | Local/Neon dev DB | `.env` files |
+| Development | `dev` branch testing | Neon `dev` branch | Dev secrets only |
 | Staging | Pre-production testing | Separate Neon branch/database | Staging secrets |
 | Production | Real users | Production Neon DB | Production secrets only |
+
+See [`DEV_ENVIRONMENT.md`](DEV_ENVIRONMENT.md) for the hosted development
+domain, branch workflow and one-time Render setup.
 
 Never point staging at the production database. Never commit `.env` files.
 
