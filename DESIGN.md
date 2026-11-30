@@ -102,8 +102,12 @@ without one-off overrides.
 | Trip detail | Cinematic cover with serif title, pill actions, pill tabs, editorial overview and a day-by-day summary |
 | Globe | Deep-emerald hero, warm route arcs, editorial sidebar and warm map controls |
 | Login | Split editorial panel with an arch photo and a prayer chip |
+| Account flows | Shared auth shell with a serif title, icon tile and paper grain |
+| Admin | Editorial header, quiet nav, serif section titles and stat numbers |
+| Legal | A 3xl reading column with serif section headings |
 | Mobile | Parchment tab bar with a saffron active indicator |
 | Print | Light, ink-on-paper itinerary with no navigation or actions |
+| Errors / empty | Arch icon, serif headline and a calm next action |
 
 Reusable primitives in `app/globals.css`: `.font-display`, `.eyebrow`,
 `.editorial-card`, `.arch`, `.arch-sm`, `.paper-grain`, `.pattern-lattice`,

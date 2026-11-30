@@ -34,7 +34,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Currency | Preferred display currency with opt-in auto-conversion and 60+ currencies |
 | Calendar | Download the trip and its activities as an ICS file |
 | Booking import | Paste a flight, hotel or train confirmation, preview the parsed stops, then add them to the planner |
-| Offline map | Download the map around a trip's stops; styles, labels and vector tiles are served from the cache when the signal drops |
+| Offline map | Download the map around a trip's stops; styles, labels and vector tiles are served from the cache when the signal drops, and visited pages reopen offline |
 | Print | Clean printable itinerary with a Save-as-PDF action |
 | Import | Bring events from an `.ics` file into the planner |
 | Photos | Per-trip gallery backed by Neon Object Storage, with caption and member permissions |
