@@ -60,8 +60,9 @@ neon connection-string dev --project-id wispy-grass-65269026 --pooled --prisma
 neon connection-string dev --project-id wispy-grass-65269026 --prisma
 ```
 
-Never commit these URLs. Put the pooled URL in `DATABASE_URL` and the direct
-URL in `DATABASE_URL_UNPOOLED`.
+Never commit these URLs. Put the pooled URL in `DATABASE_URL`. The direct URL
+can go in `DATABASE_URL_UNPOOLED`, but it is optional: `prisma.config.ts`
+derives the direct Neon URL by removing `-pooler` when it is absent.
 
 ### Dev account
 
@@ -119,7 +120,7 @@ branch. Create the service once:
 | Variable | Value |
 |---|---|
 | `DATABASE_URL` | Neon `dev` pooled URL |
-| `DATABASE_URL_UNPOOLED` | Neon `dev` direct URL |
+| `DATABASE_URL_UNPOOLED` | Optional; Neon `dev` direct URL if you want to be explicit |
 | `RESEND_API_KEY` | Optional; leave empty to skip dev email |
 | `GEOAPIFY_API_KEY` | Copy from the production service if maps are needed |
 | `GOOGLE_MAPS_API_KEY` | Copy from production if needed |
@@ -141,6 +142,16 @@ Render builds with:
 ```text
 npm ci && npx prisma generate && npm run db:migrate && npm run build
 ```
+
+If the first deploy fails on migrations after a previous incomplete attempt,
+clear the failed rows on the **development database only**:
+
+```bash
+psql "$DATABASE_URL_UNPOOLED" -c \
+  "delete from _prisma_migrations where finished_at is null or rolled_back_at is not null;"
+```
+
+Then redeploy. Never run that against production.
 
 If Render assigns a different hostname, update:
 
