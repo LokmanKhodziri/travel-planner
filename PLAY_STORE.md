@@ -83,11 +83,17 @@ times, Halal status, opening hours and travel advisories with official sources.
 
 All features require an account, so Play review needs test credentials.
 
-1. Create a review account on production (e.g. `play-review@yourdomain.com`).
-2. Sign in, open the dashboard and tap **Explore a sample trip**.
-3. In Play Console → **App content → App access**, choose
-   “All or some functionality is restricted” and add the email/password.
-4. Keep the account alive until review finishes.
+A verified review account is already prepared on production and preloaded with
+the sample trip. Credentials are in:
+
+```text
+android/play-store/review-account.txt   (gitignored, chmod 600)
+```
+
+In Play Console → **App content → App access**, choose “All or some
+functionality is restricted” and enter that email/password. Keep the account
+alive until review finishes. If you prefer your own account, create one,
+open **Explore a sample trip**, and use that instead.
 
 ---
 
