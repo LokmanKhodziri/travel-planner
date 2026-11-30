@@ -44,6 +44,32 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 
 ---
 
+## Design language
+
+The product's differentiator is prayer- and Halal-aware planning, but the first
+UI read like generic blue SaaS. I studied Wanderlog (legible, map-first),
+Polarsteps (emotional, photo-led), Roadtrippers (route-first), TripIt
+(utilitarian) and HalalTrip (prayer/Halal utility).
+
+The gap: mainstream planners are beautiful but faith-blind; Muslim utilities
+solve prayer and Halal but feel like reference tools. Musafir-Go now occupies
+the middle — an editorial travel journal where prayer is a first-class stop on
+the day timeline.
+
+**The Intentional Journey** uses:
+
+- parchment, ink, deep emerald and saffron instead of blue gradients
+- Fraunces for display type and Manrope for UI
+- a mihrab arch motif for photography and destination cards
+- full-bleed, editorial trip cards and a prayer chip in the hero
+- a fixed deep-emerald brand panel in both themes for contrast
+- a saffron active rule and a quieter, softened destructive action
+
+The system is documented in [`DESIGN.md`](./DESIGN.md), including tokens,
+component rules and accessibility expectations.
+
+---
+
 ## Architecture
 
 ```text
@@ -196,4 +222,5 @@ prayer, nearby and map already load per tab.
 - Deployment: [`DEPLOYMENT.md`](./DEPLOYMENT.md)
 - Improvement log: [`improvementplan.md`](./improvementplan.md)
 - Demo script: [`DEMO.md`](./DEMO.md)
+- Design language: [`DESIGN.md`](./DESIGN.md)
 - API: https://travel-planner-api-jeu3.onrender.com/health/ready
