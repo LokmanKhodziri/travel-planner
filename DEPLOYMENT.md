@@ -37,10 +37,39 @@ Never point staging at the production database. Never commit `.env` files.
 | `RESEND_API_KEY` | For email | Verification and password-reset delivery |
 | `EMAIL_FROM` | Recommended | e.g. `Musafir-Go <no-reply@example.com>` |
 | `GEOAPIFY_API_KEY` | Recommended | Maps, places, geocoding, photos |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google sign-in | Google Cloud OAuth web client |
+| `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` | For Facebook sign-in | Meta app with Facebook Login |
+| `FACEBOOK_GRAPH_API_VERSION` | No | Defaults to `v23.0`; update if Meta retires it |
 | `TRUST_PROXY` | Behind a proxy | `true` or the number of trusted hops |
 | `JOB_WORKER_ENABLED` | No | In-process background worker; defaults to `true` |
 | `JOB_POLL_INTERVAL_MS` | No | Queue poll interval in ms; defaults to `1500` |
 | `APP_VERSION` | Optional | Release label exposed by health checks |
+
+### Social sign-in
+
+**Google**
+
+1. Google Cloud → APIs & Services → Credentials → OAuth client ID (Web).
+2. Authorized redirect URI:
+   `https://travel-planner-api-jeu3.onrender.com/auth/google/callback`
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on Render.
+
+**Facebook**
+
+1. Create a Meta app at https://developers.facebook.com/apps and add
+   **Facebook Login → Web**.
+2. Valid OAuth redirect URI:
+   `https://travel-planner-api-jeu3.onrender.com/auth/facebook/callback`
+3. App domains: `musafirgo.vercel.app` and the API host.
+4. Privacy policy: `https://musafirgo.vercel.app/privacy`
+5. Data deletion: `https://musafirgo.vercel.app/account-deletion`
+6. Set `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` on Render. Switch the Meta
+   app to **Live** once test-user login works.
+7. The API callback hands the session to the web `/auth/callback` in a URL
+   fragment, exactly like Google.
+
+`GET /auth/setup` on the API prints the exact callback URLs and whether each
+provider is configured. Admin → System settings also shows the status.
 
 ### Web
 
@@ -48,6 +77,8 @@ Never point staging at the production database. Never commit `.env` files.
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | Yes | Public API URL baked into the build; with the same-origin proxy use `https://your-web-domain/backend` |
 | `API_PROXY_TARGET` | For cross-site deploys | Server-only rewrite target, e.g. `https://api.onrender.com` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | No | Optional PostHog project key; analytics disabled when empty |
+| `NEXT_PUBLIC_POSTHOG_HOST` | No | `https://us.i.posthog.com` or `https://eu.i.posthog.com` |
 
 ### Domain/cookie rule
 
@@ -185,8 +216,7 @@ HEALTH_URLS="http://localhost:4000/health/ready,http://localhost:3000/api/health
 
 ---
 
-## 6. Email and uploads
-- Configure `RESEND_API_KEY` and `EMAIL_FROM` before launch.
+## 6. Email and uploads- Configure `RESEND_API_KEY` and `EMAIL_FROM` before launch.
 - Without Resend, verification/reset links are only logged in non-production.
 - Uploads use the Neon Object Storage `uploads` bucket through the API.
 - The bucket must be `public_read` so avatar and trip-cover URLs load directly. Objects use unguessable keys.
