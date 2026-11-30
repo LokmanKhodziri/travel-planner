@@ -151,6 +151,9 @@ Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
   both cascade when either account is deleted.
 - `20261201200000_trip_visibility` adds per-trip `PRIVATE` / `FOLLOWERS`
   visibility. Existing trips default to private; owners opt in from Share.
+- `20261201220000_trip_share_notifications` extends notifications with an
+  optional trip reference so existing followers are alerted when a plan is
+  shared. Turning sharing off or deleting the trip removes those notifications.
 - Test a restore from a Neon backup before relying on it.
 - Do not run `prisma db push` in production.
 
