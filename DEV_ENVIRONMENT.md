@@ -153,6 +153,12 @@ psql "$DATABASE_URL_UNPOOLED" -c \
 
 Then redeploy. Never run that against production.
 
+If the build stops with
+`PrismaConfigEnvError: Cannot resolve environment variable: DATABASE_URL`, the
+secret was not saved on the service. Open the Render service -> **Environment**
+-> **Add Environment Variable** -> `DATABASE_URL` and paste the pooled Neon
+`dev` URL from `.env.dev.local`, then redeploy.
+
 If Render assigns a different hostname, update:
 
 1. Vercel `API_PROXY_TARGET`
