@@ -99,7 +99,7 @@ without one-off overrides.
 | Navbar | Transparent parchment, serif wordmark, saffron active underline |
 | Dashboard | "Assalamu alaikum" brand panel with journey stats, photo-led recent trips, and a first-run guide with a sample trip |
 | Trip list | Full-bleed covers, editorial titles, day badge, quiet actions |
-| Trip detail | Cinematic cover with serif title, pill actions, pill tabs, editorial overview and a day-by-day summary; draft trips show a Set dates action instead of calendar dates; the overview keeps candidate date windows |
+| Trip detail | Cinematic cover with serif title, pill actions, pill tabs, editorial overview and a day-by-day summary; draft trips show a Set dates action instead of calendar dates; the overview keeps candidate date windows with fare and airline notes |
 | Globe | Deep-emerald hero, warm route arcs, editorial sidebar and warm map controls |
 | Login | Split editorial panel with an arch photo and a prayer chip |
 | Account flows | Shared auth shell with a serif title, icon tile and paper grain |

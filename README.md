@@ -5,7 +5,8 @@ prayer times, mosques and Halal places, role-based sharing, group expenses,
 offline-first edits, booking import and downloadable offline map regions that
 survive a reload. New users can start with a guided first-run screen or a
 one-click sample trip. A trip can be planned without dates and moved onto real
-dates later, keep multiple candidate date windows, and switch between them. Beta
+dates later, keep multiple candidate date windows with a target fare and airline,
+and switch between them. Beta
 feedback is captured in-app and lands in the admin inbox.
 
 **Live:** https://musafirgo.vercel.app
