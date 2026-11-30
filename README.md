@@ -1,8 +1,8 @@
 # Musafir-Go
 
 A production-shaped travel planner for Muslim travellers: day-by-day planning,
-prayer times, mosques and Halal places, role-based sharing, group expenses and
-offline-first edits.
+prayer times, mosques and Halal places, role-based sharing, group expenses,
+offline-first edits and booking import.
 
 **Live:** https://musafirgo.vercel.app
 

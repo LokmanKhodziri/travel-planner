@@ -34,6 +34,7 @@ Show the dashboard and open **Osaka & Nara: Street Food and Deer Parks**.
 4. Open **Nearby** — mosques and Halal places around the trip.
 5. Open **Map** — the route on MapLibre.
 6. Optional: click **Import .ics** to bring an existing calendar into the planner.
+7. Optional: click **Import booking**, paste a flight or hotel confirmation, review the parsed stops, and add them.
 
 Line to land:
 

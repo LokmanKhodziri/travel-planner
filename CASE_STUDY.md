@@ -33,6 +33,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Money | Multi-currency expenses, payer/split, settle-up, budgets; a trip currency sets defaults and budget currency edits convert limits |
 | Currency | Preferred display currency with opt-in auto-conversion and 60+ currencies |
 | Calendar | Download the trip and its activities as an ICS file |
+| Booking import | Paste a flight, hotel or train confirmation, preview the parsed stops, then add them to the planner |
 | Print | Clean printable itinerary with a Save-as-PDF action |
 | Import | Bring events from an `.ics` file into the planner |
 | Photos | Per-trip gallery backed by Neon Object Storage, with caption and member permissions |
@@ -210,7 +211,7 @@ prayer, nearby and map already load per tab.
 
 ## What I would do next
 
-- Booking import / calendar sync (ICS export shipped)
+- Inbox sync for booking emails (paste-and-preview import shipped)
 - Offline map regions
 - A native shell (Expo) once beta usage justifies it
 - Move provider enrichment to a dedicated worker if traffic grows
