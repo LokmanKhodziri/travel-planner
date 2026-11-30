@@ -4,9 +4,9 @@ The Android app is a **Trusted Web Activity** for
 `https://musafirgo.vercel.app`. Build and signing details live in
 [`android/README.md`](./android/README.md).
 
-> **Fill before submitting:** support email and the Play app-signing
-> fingerprint. The package name `app.musafirgo.twa` is permanent once the first
-> AAB is uploaded.
+> **Fill before submitting:** the Play app-signing fingerprint (after the first
+> upload). The support email is set to `support@musafirgo.app`. The package
+> name `app.musafirgo.twa` is permanent once the first AAB is uploaded.
 
 ---
 
@@ -65,7 +65,7 @@ times, Halal status, opening hours and travel advisories with official sources.
 
 | Field | Value |
 |---|---|
-| Support email | **TODO — add your real support email** |
+| Support email | `support@musafirgo.app` |
 | Website | `https://musafirgo.vercel.app` |
 | Privacy policy | `https://musafirgo.vercel.app/privacy` |
 
@@ -113,7 +113,7 @@ Suggested answers; verify against the current build.
 - Encrypted in transit: **Yes**
 - Users can request deletion: **Yes** — in-app Profile → Danger zone
 - Data deletion URL: `https://musafirgo.vercel.app/account-deletion`
-- Data deletion contact: add the support email
+- Data deletion contact: `support@musafirgo.app`
 - Advertising or tracking: **No**
 - Data sold: **No**
 

@@ -43,10 +43,10 @@ fi
 
 echo
 echo "Store listing"
-if grep -q 'TODO — add your real support email' PLAY_STORE.md; then
-  bad "support email is still a TODO in PLAY_STORE.md"
-else
+if grep -q '| Support email | `[^`]*@[^`]*` |' PLAY_STORE.md; then
   ok "support email filled in"
+else
+  bad "add a real support email to PLAY_STORE.md"
 fi
 
 echo
