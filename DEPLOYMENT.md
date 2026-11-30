@@ -149,6 +149,8 @@ Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
 - `20261201160000_follow_notifications` adds in-app follow notifications.
 - `20261201180000_blocks_and_reports` adds blocks and private traveler reports;
   both cascade when either account is deleted.
+- `20261201200000_trip_visibility` adds per-trip `PRIVATE` / `FOLLOWERS`
+  visibility. Existing trips default to private; owners opt in from Share.
 - Test a restore from a Neon backup before relying on it.
 - Do not run `prisma db push` in production.
 
