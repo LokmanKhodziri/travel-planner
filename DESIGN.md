@@ -99,7 +99,8 @@ without one-off overrides.
 | Navbar | Transparent parchment, serif wordmark, saffron active underline |
 | Dashboard | "Assalamu alaikum" brand panel with journey stats, photo-led recent trips |
 | Trip list | Full-bleed covers, editorial titles, day badge, quiet actions |
-| Trip detail | Serif title, currency selector, pill actions, soft destructive delete |
+| Trip detail | Cinematic cover with serif title, pill actions, pill tabs, editorial overview and a day-by-day summary |
+| Globe | Deep-emerald hero, warm route arcs, editorial sidebar and warm map controls |
 | Login | Split editorial panel with an arch photo and a prayer chip |
 | Mobile | Parchment tab bar with a saffron active indicator |
 | Print | Light, ink-on-paper itinerary with no navigation or actions |
@@ -107,6 +108,14 @@ without one-off overrides.
 Reusable primitives in `app/globals.css`: `.font-display`, `.eyebrow`,
 `.editorial-card`, `.arch`, `.arch-sm`, `.paper-grain`, `.pattern-lattice`,
 `.text-balance`.
+
+### Workspace
+
+The trip page is the product's home. The cover carries the trip title like a
+magazine spread; actions stay quiet pills; tabs use the primary emerald; and
+the overview pairs trip facts and notes with a day-by-day summary card. The
+planner, expenses, prayer, nearby and map panels inherit the same warm palette
+rather than reverting to blue SaaS chrome.
 
 ---
 
