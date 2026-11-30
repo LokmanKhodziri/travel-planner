@@ -32,7 +32,7 @@ Show the dashboard and open **Osaka & Nara: Street Food and Deer Parks**.
 2. Open **Planner** — day tabs, timeline, travel gaps, prayer times.
 3. Drag an activity to a new slot; point out the updated times.
 4. Open **Nearby** — mosques and Halal places around the trip.
-5. Open **Map** — the route on MapLibre.
+5. Open **Map** — the route on MapLibre. Optional: **Download map** for offline use, then switch the browser offline and reopen the map.
 6. Optional: click **Import .ics** to bring an existing calendar into the planner.
 7. Optional: click **Import booking**, paste a flight or hotel confirmation, review the parsed stops, and add them.
 
