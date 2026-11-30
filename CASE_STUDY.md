@@ -30,7 +30,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Planner | Timed activities, travel-time estimates, drag ordering, day moves |
 | Sharing | View-only links, guest suggestions, owner inbox |
 | Roles | Owner / editor / viewer with server-enforced ACLs |
-| Money | Multi-currency expenses, payer/split, settle-up, budgets; changing a budget currency converts its limits |
+| Money | Multi-currency expenses, payer/split, settle-up, budgets; a trip currency sets defaults and budget currency edits convert limits |
 | Currency | Preferred display currency with opt-in auto-conversion and 60+ currencies |
 | Calendar | Download the trip and its activities as an ICS file |
 | Import | Bring events from an `.ics` file into the planner |
