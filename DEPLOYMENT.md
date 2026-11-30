@@ -145,6 +145,10 @@ Set `NEXT_PUBLIC_API_URL` before `npm run build`, not only at runtime.
 - `20261201120000_username_and_follows` adds public usernames and the follow
   graph. Existing accounts are backfilled with a generated handle the next time
   they load their profile or sign in, so no manual step is required.
+- `20261201140000_profile_discoverability` adds the search opt-out preference.
+- `20261201160000_follow_notifications` adds in-app follow notifications.
+- `20261201180000_blocks_and_reports` adds blocks and private traveler reports;
+  both cascade when either account is deleted.
 - Test a restore from a Neon backup before relying on it.
 - Do not run `prisma db push` in production.
 
