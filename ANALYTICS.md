@@ -47,6 +47,7 @@ This combination gives you traffic numbers from Vercel and product behaviour fro
 - `share_link_created`
 - `expense_created`
 - `guest_suggestion_created`
+- `traveler_followed`
 - `booking_imported`
 - `calendar_imported`
 - `offline_map_downloaded`

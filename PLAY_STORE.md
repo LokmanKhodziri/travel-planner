@@ -103,7 +103,7 @@ Suggested answers; verify against the current build.
 
 | Category | Collected | Shared | Purpose |
 |---|---|---|---|
-| Name, email | Yes | No | Account, authentication, sharing |
+| Name, email, public profile | Yes | No | Account, authentication, discovering and following travelers |
 | Photos | Yes (optional) | No | Trip gallery |
 | User content (trips, notes, suggestions) | Yes | No | Core planning and sharing |
 | Approximate location | Yes (optional, “Near me”) | Yes — places provider | Nearby mosques/Halal food |
