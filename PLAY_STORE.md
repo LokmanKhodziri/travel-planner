@@ -187,13 +187,16 @@ account key with **Release to testing tracks** permission:
 
 1. Google Cloud Console → create/select a project and enable the **Google Play
    Android Developer API**.
-2. Create a service account, then create and download a **JSON** key.
+2. Create a service account, then create and download a **JSON** key. The
+   numeric service account ID is not the key; you need the downloaded JSON file.
 3. Play Console → **Users and permissions** → invite the service account email
    and grant **Release to testing tracks** (view app information is enough
    otherwise).
 4. Save the key as `android/play-store/google-service-account.json` and run
    `chmod 600` on it. It is gitignored.
-5. Confirm the app `app.musafirgo.twa` already exists in Play Console.
+5. Confirm the app `app.musafirgo.twa` already exists in Play Console. Google
+   Play developer identity verification must be complete before you can create
+   the app or invite the service account.
 6. Build the AAB and submit:
 
    ```bash

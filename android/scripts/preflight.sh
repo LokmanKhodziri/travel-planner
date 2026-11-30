@@ -41,7 +41,23 @@ else
   bad "missing android/keystore/signing.env"
 fi
 if [ -s android/play-store/google-service-account.json ]; then
-  ok "Google Play service account key present"
+  email=$(python3 - android/play-store/google-service-account.json <<'PY'
+import json
+import sys
+
+try:
+    data = json.load(open(sys.argv[1]))
+    assert data.get("type") == "service_account"
+    print(data.get("client_email", ""))
+except Exception:
+    print("")
+PY
+)
+  if [ -n "$email" ]; then
+    ok "Google Play service account key present ($email)"
+  else
+    bad "google-service-account.json is not a valid service account key"
+  fi
 else
   warn "EAS Submit key missing: android/play-store/google-service-account.json"
 fi
