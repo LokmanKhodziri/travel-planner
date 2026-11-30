@@ -157,7 +157,8 @@ Expected outcome: Everyone / PEGI 3. Complete the questionnaire honestly.
 2. **Create the app** in Play Console with package `app.musafirgo.twa`.
 3. Complete **App content** (privacy, ads, data safety, content rating, target
    audience, app access).
-4. Upload the AAB to **Internal testing**. Accept **Play App Signing**.
+4. Upload the AAB to **Internal testing** from Play Console, or use **EAS
+   Submit** below. Accept **Play App Signing**.
 5. Copy the **app signing key SHA-256** from
    **Setup → App integrity → App signing key certificate**.
 6. Add it to the web asset links:
@@ -178,6 +179,33 @@ Expected outcome: Everyone / PEGI 3. Complete the questionnaire honestly.
 8. Test login, the sample trip, planner, prayer times, expenses, sharing and the
    offline map.
 9. Promote to closed/open testing, then production.
+
+### EAS Submit
+
+`eas.json` submits to the **internal** track. EAS needs a Google Cloud service
+account key with **Release to testing tracks** permission:
+
+1. Google Cloud Console → create/select a project and enable the **Google Play
+   Android Developer API**.
+2. Create a service account, then create and download a **JSON** key.
+3. Play Console → **Users and permissions** → invite the service account email
+   and grant **Release to testing tracks** (view app information is enough
+   otherwise).
+4. Save the key as `android/play-store/google-service-account.json` and run
+   `chmod 600` on it. It is gitignored.
+5. Confirm the app `app.musafirgo.twa` already exists in Play Console.
+6. Build the AAB and submit:
+
+   ```bash
+   android/scripts/release.sh
+   android/scripts/submit-eas.sh
+   ```
+
+The wrapper is a bare Kotlin-DSL Gradle project. EAS Submit does not parse
+`android/app/build.gradle.kts`, so the script stages a small submit-only project
+in a temp directory and uses `app.json` for the package name. Override the key
+with `GOOGLE_SERVICE_ACCOUNT_KEY=...`, or pass another AAB path as the first
+argument.
 
 ---
 

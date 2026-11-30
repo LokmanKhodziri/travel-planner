@@ -40,6 +40,11 @@ if [ -s android/keystore/signing.env ]; then
 else
   bad "missing android/keystore/signing.env"
 fi
+if [ -s android/play-store/google-service-account.json ]; then
+  ok "Google Play service account key present"
+else
+  warn "EAS Submit key missing: android/play-store/google-service-account.json"
+fi
 
 echo
 echo "Store listing"

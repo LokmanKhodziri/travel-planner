@@ -13,4 +13,5 @@ android/app/build/
 android/local.properties
 android/.idea/
 android/play-store/review-account.txt
+android/play-store/google-service-account.json
 android/dist/

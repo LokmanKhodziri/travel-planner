@@ -113,9 +113,23 @@ production URLs and Digital Asset Links:
 android/scripts/preflight.sh
 ```
 
-It exits non-zero until the support email replaces the TODO. A missing Play
-app-signing fingerprint is reported as a warning because it only exists after
-the first upload.
+It exits non-zero on hard blockers such as a missing AAB, keystore or listing
+email. Warnings cover items that only exist after the first upload or after the
+Google Play service account is created.
+
+## EAS Submit
+
+The Play internal-track submission uses EAS. Add a Google Cloud service account
+JSON with **Release to testing tracks** permission at
+`android/play-store/google-service-account.json`, then:
+
+```bash
+android/scripts/submit-eas.sh
+```
+
+The script stages a submit-only temp project because EAS Submit cannot parse
+this module's Kotlin DSL `build.gradle.kts`. Setup details are in
+[`../PLAY_STORE.md`](../PLAY_STORE.md) → Release checklist → EAS Submit.
 
 Output:
 
