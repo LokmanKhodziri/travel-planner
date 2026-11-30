@@ -56,6 +56,10 @@ It uploads the signed AAB and APK as artifacts.
 https://musafirgo.vercel.app/.well-known/assetlinks.json
 ```
 
+The Android app declares the **site** in `asset_statements` (the recommended
+form), so Play re-signing never needs a new AAB: the website supplies the
+certificate fingerprints.
+
 It currently contains the **upload key** fingerprint, which covers sideloaded
 builds. Google Play re-signs the app with the Play **app signing key**, so after
 the first upload:
@@ -99,6 +103,19 @@ Play Console:
 ```bash
 android/scripts/release.sh
 ```
+
+## Launch preflight
+
+Read-only checks for the AAB, signing files, support email, review account,
+production URLs and Digital Asset Links:
+
+```bash
+android/scripts/preflight.sh
+```
+
+It exits non-zero until the support email replaces the TODO. A missing Play
+app-signing fingerprint is reported as a warning because it only exists after
+the first upload.
 
 Output:
 
