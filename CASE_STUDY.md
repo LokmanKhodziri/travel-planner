@@ -31,6 +31,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Sharing | View-only links, guest suggestions, owner inbox |
 | Roles | Owner / editor / viewer with server-enforced ACLs |
 | Money | Multi-currency expenses, payer/split, settle-up, budgets |
+| Currency | Preferred display currency with opt-in auto-conversion and 60+ currencies |
 | Calendar | Download the trip and its activities as an ICS file |
 | Import | Bring events from an `.ics` file into the planner |
 | Photos | Per-trip gallery backed by Neon Object Storage, with caption and member permissions |
