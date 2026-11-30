@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MusafirGo" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand_parchment</item>
+        <item name="android:statusBarColor">@color/brand_emerald</item>
+        <item name="android:navigationBarColor">@color/brand_parchment</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.MusafirGo.LauncherActivity" parent="Theme.MusafirGo">
+        <item name="android:windowBackground">@color/brand_parchment</item>
+    </style>
+</resources>

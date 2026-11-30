@@ -3,3 +3,12 @@ node_modules/
 .neon
 .env
 .env.local
+
+# Android build + signing material (never commit the keystore)
+android/keystore/*.keystore
+android/keystore/signing.env
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/

@@ -9,7 +9,8 @@ dates later, keep multiple candidate date windows with a target fare and airline
 and switch between them. Beta
 feedback is captured in-app and lands in the admin inbox.
 
-**Live:** https://musafirgo.vercel.app
+**Live:** https://musafirgo.vercel.app  
+**Android:** Play Store TWA wrapper in [`android/`](./android/README.md)
 
 | Document | What it covers |
 |---|---|
@@ -17,6 +18,7 @@ feedback is captured in-app and lands in the admin inbox.
 | [`DEMO.md`](./DEMO.md) | A 6–8 minute walkthrough script |
 | [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Environments, migrations, health checks and release steps |
 | [`improvementplan.md`](./improvementplan.md) | The backlog and what shipped |
+| [`PLAY_STORE.md`](./PLAY_STORE.md) | Android Trusted Web Activity, signing, store listing and release checklist |
 
 ## Stack
 

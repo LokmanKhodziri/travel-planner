@@ -39,6 +39,7 @@ Musafir-Go is a focused answer to that, not a generic itinerary generator.
 | Date options | Keep candidate date windows with a target fare, airline and note, apply one when the fare is right, and switch later |
 | Onboarding | A first-run guide and a one-click sample trip (Osaka, Nara & Kyoto) with stops, activities and a budget |
 | Feedback | In-app beta feedback from the navbar or profile, stored with the current page and shown in the admin inbox |
+| Android | Trusted Web Activity wrapper with a signed AAB, Play assets and Digital Asset Links |
 | Print | Clean printable itinerary with a Save-as-PDF action |
 | Import | Bring events from an `.ics` file into the planner |
 | Photos | Per-trip gallery backed by Neon Object Storage, with caption and member permissions |
