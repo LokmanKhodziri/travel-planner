@@ -106,6 +106,7 @@ Suggested answers; verify against the current build.
 
 - Encrypted in transit: **Yes**
 - Users can request deletion: **Yes** — in-app Profile → Danger zone
+- Data deletion URL: `https://musafirgo.vercel.app/account-deletion`
 - Data deletion contact: add the support email
 - Advertising or tracking: **No**
 - Data sold: **No**
