@@ -31,6 +31,7 @@ For a new account, point out the **Start here** guide and the **Explore a sample
 
 1. Land on **Overview** — dates, destinations, daily summary.
 2. Open **Planner** — day tabs, timeline, travel gaps, prayer times.
+   Optional: show a **draft trip** — plan the days before the dates, then **Set dates** and watch the plan move.
 3. Drag an activity to a new slot; point out the updated times.
 4. Open **Nearby** — mosques and Halal places around the trip.
 5. Open **Map** — the route on MapLibre. Optional: **Download map** for offline use, then switch the browser offline and reopen the map.

@@ -4,8 +4,8 @@ A production-shaped travel planner for Muslim travellers: day-by-day planning,
 prayer times, mosques and Halal places, role-based sharing, group expenses,
 offline-first edits, booking import and downloadable offline map regions that
 survive a reload. New users can start with a guided first-run screen or a
-one-click sample trip. Beta feedback is captured in-app and lands in the admin
-inbox.
+one-click sample trip. A trip can be planned without dates and moved onto real
+dates later, and beta feedback is captured in-app and lands in the admin inbox.
 
 **Live:** https://musafirgo.vercel.app
 
