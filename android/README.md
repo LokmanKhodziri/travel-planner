@@ -91,6 +91,25 @@ Every Play upload needs a higher `versionCode` in
   `assetlinks.json` and the installed signing certificate do not match.
 - Test login, the sample trip, the planner, the offline map and sharing.
 
+## Release kit
+
+One command builds the signed AAB/APK and a zip with everything needed for the
+Play Console:
+
+```bash
+android/scripts/release.sh
+```
+
+Output:
+
+```text
+android/dist/musafir-go-play-<versionName>-<versionCode>.zip
+```
+
+It contains the AAB, APK, store icon, feature graphic, screenshots, listing copy,
+`SHA256SUMS` and a short upload README. The review-account credentials are
+deliberately **not** included.
+
 ## Store assets
 
 `android/play-store/` contains the 512×512 icon, 1024×500 feature graphic and

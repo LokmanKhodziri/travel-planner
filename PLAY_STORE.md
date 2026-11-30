@@ -151,8 +151,9 @@ Expected outcome: Everyone / PEGI 3. Complete the questionnaire honestly.
 
 ## 6. Release checklist
 
-1. **Build the AAB** — `android/scripts/build-release.sh` locally, or run the
-   **Android release** GitHub workflow and download the artifact.
+1. **Build the AAB** — run `android/scripts/release.sh` for a signed
+   `android/dist/musafir-go-play-<version>-<code>.zip`, or run the **Android
+   release** GitHub workflow and download the artifact.
 2. **Create the app** in Play Console with package `app.musafirgo.twa`.
 3. Complete **App content** (privacy, ads, data safety, content rating, target
    audience, app access).
