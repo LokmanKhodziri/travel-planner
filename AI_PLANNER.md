@@ -9,13 +9,32 @@ approves a draft, and every AI-proposed change is reviewed before it is applied.
 | Action | Endpoint | Result |
 | --- | --- | --- |
 | Check availability | `GET /api/ai/status` | `{ configured, model }` |
-| Generate a draft | `POST /api/ai/trip-draft` | Title, dates, date ideas and day-by-day activities |
-| Create the trip | `POST /api/ai/trip-draft/apply` | Creates the trip, locations and activities from an approved draft |
+| Clarify context | `POST /api/ai/trip-clarify` | Detected details and questions about prayer, halal food and pace |
+| Generate a draft | `POST /api/ai/trip-draft` | Title, dates, timezone, date ideas, activities, prayer/halal notes, budget and expenses |
+| Create the trip | `POST /api/ai/trip-draft/apply` | Creates the trip, locations, activities, budget and expenses |
 | Propose changes | `POST /api/ai/trips/:tripId/revise` | `add_activity`, `update_activity`, `delete_activity` operations |
 | Apply changes | `POST /api/ai/trips/:tripId/revise/apply` | Applies only the approved operations |
+| Suggest a budget | `POST /api/ai/trips/:tripId/expenses` | Budget and itemized expenses for an existing trip |
+| Apply a budget | `POST /api/ai/trips/:tripId/expenses/apply` | Replaces the budget and adds new expenses |
+| Scan a bill | `POST /api/ai/trips/:tripId/expenses/scan` | Reads a bill photo into title, amount, currency, date and category |
+| Parse bill text | `POST /api/ai/trips/:tripId/expenses/parse-text` | Reads pasted bill text when the photo scanner is busy |
 
 All routes require authentication. Revision routes require an editor role on the
 trip. AI calls are limited to **10 requests per minute**.
+
+## Clarifying questions
+
+The new-trip wizard asks before planning:
+
+- **Prayer style**: pray on time, jamak/qasar while travelling, or mix.
+- **Halal food**: strict halal, halal preferred, or no restriction.
+- **Surau/mosque and Jummah**: whether the plan needs prayer stops or a specific mosque.
+- **Purpose and pace**: family, business, Umrah, honeymoon, relaxed or packed.
+- **Anything else**: mobility, children, allergies, a must-see place.
+
+Paste an itinerary from another AI and the assistant keeps its structure, detects
+what is already known, and asks only for the gaps. The draft request accepts
+`context` and `answers`, so pasted plans are preserved instead of restarted.
 
 ## Configuration
 
@@ -34,7 +53,14 @@ Optional overrides:
 ```bash
 AI_PROVIDER=google        # gateway | google | openai | groq | anthropic
 AI_MODEL=gemini-3.1-flash-lite # any model supported by the provider
+AI_VISION_MODEL=gemini-3.1-flash-lite # bill scanning; prefers a Google key
 ```
+
+Bill scanning needs a vision-capable provider. Google Gemini is used when
+`GOOGLE_GENERATIVE_AI_API_KEY` is set; OpenAI, Anthropic and the Gateway are
+also supported. The image is sent to the provider and is **not stored** by
+Musafir-Go. The scanner retries several vision models, and the expense form also
+accepts pasted bill text so a busy vision provider never blocks expense entry.
 
 If no provider is configured the API returns `503` and the UI shows a clear
 "not configured" notice instead of failing silently.
@@ -57,6 +83,23 @@ hours. The API tries several Gemini models in order and then returns a clear
 3. Add it as `GROQ_API_KEY` and set `AI_MODEL=qwen/qwen3.8-27b`.
 4. Redeploy.
 
+## Trip memory
+
+Each trip stores `aiMemory` with the original request, the prayer and halal
+notes, the clarification answers, and the last 8 adjustments. Revision and
+budget prompts include this memory, so instructions such as "I prefer late
+starts" or "strict halal" carry forward when the traveler comes back later.
+
+## Timezones and sensible days
+
+- The draft includes the destination IANA timezone. The API also derives it from
+  geocoded coordinates with `tz-lookup`.
+- Times are stored as UTC after converting from the destination timezone, so an
+  09:00 stop is really 09:00 locally.
+- The itinerary is clamped to **07:00–22:30 local time**, sorted, and overlaps
+  are removed. Fajr/sunrise experiences may start at 04:30.
+- Existing trips can be backfilled with `scripts/backfill-trip-timezones.ts`.
+
 ## Safety rules
 
 - Model output is validated with zod before it is trusted.
@@ -64,9 +107,13 @@ hours. The API tries several Gemini models in order and then returns a clear
 - Times must be valid 24-hour `HH:MM`; end time must be after start time.
 - Revision operations may only reference activity IDs from the same trip.
 - Added or moved activities must stay inside the trip dates.
-- Locations, expenses, photos and sharing settings are never touched by a
-  revision.
-- The model is told not to invent prices or precise coordinates.
+- Locations, expenses, photos and sharing settings are never touched by an
+  itinerary revision.
+- Budget suggestions are estimates, not confirmed prices.
+- Applying a budget replaces the existing trip budget and skips duplicate
+  expenses.
+- Bill images are processed in memory and are not stored.
+- The model is told not to invent bookings or precise coordinates.
 
 ## Tests
 
@@ -85,3 +132,6 @@ cd travel-planner-web && npx playwright test e2e/ai-planner.spec.ts
 - `travel-planner-api/src/routes/ai.ts` – authenticated routes and rate limit
 - `travel-planner-web/components/ai-trip-planner.tsx` – new-trip planner modal
 - `travel-planner-web/components/ai-itinerary-assistant.tsx` – trip revision modal
+- `travel-planner-web/components/ai-expense-assistant.tsx` – trip budget modal
+- `travel-planner-web/lib/image-compress.ts` – bill photo downscaling
+- `travel-planner-api/scripts/backfill-trip-timezones.ts` – timezone backfill
