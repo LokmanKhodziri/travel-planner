@@ -24,10 +24,21 @@ The development web domain is attached to the Vercel project
 - [x] Vercel env: dev web URL and `/backend` proxy target
 - [x] `dev` branches created for workspace, API and web
 - [x] CI runs on `main` and `dev`
-- [ ] Render `musafir-go-api-dev` service (one-time manual step below)
+- [x] Render `musafir-go-api-dev` service created and healthy
+- [x] `/backend` proxy verified through the dev web domain
+- [x] Dev admin login and dev database verified
 
-Until the Render service exists, `https://musafirgo-dev.lokmankhodziri.com/backend/*`
-returns Render's `no-server` 404. The web shell itself is live.
+Verified on 1 December 2026:
+
+```text
+GET https://musafirgo-dev.lokmankhodziri.com/backend/health/ready  -> 200
+POST https://musafirgo-dev.lokmankhodziri.com/backend/auth/login   -> 200
+GET https://musafirgo-dev.lokmankhodziri.com/backend/api/auth/me   -> 200
+GET https://musafirgo-dev.lokmankhodziri.com/backend/api/trips     -> 12 dev trips
+```
+
+The dev response reports `service: musafir-go-api` and
+`version: development`, so it is not production.
 
 ## Branch workflow
 
