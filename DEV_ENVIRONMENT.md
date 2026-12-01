@@ -64,6 +64,16 @@ The host must start with `ep-wild-forest-a1z70rn4`.
 
 Never run dev tests against the dev domain until this host is corrected.
 
+A startup guard is configured on the dev service. If `DATABASE_URL` matches
+`PRODUCTION_DATABASE_HOST`, the API exits with:
+
+```text
+Refusing to start: this development service points at the production database host
+```
+
+If the dev API goes offline after a deploy, this guard is doing its job.
+Correct `DATABASE_URL` and redeploy.
+
 ## Branch workflow
 
 ```text
