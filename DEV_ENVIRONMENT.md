@@ -140,7 +140,7 @@ The blueprint configures:
 Render builds with:
 
 ```text
-npm ci && npx prisma generate && npm run db:migrate && npm run build
+npm ci && node scripts/check-db-env.mjs && npx prisma generate && npm run db:migrate && npm run build
 ```
 
 If the first deploy fails on migrations after a previous incomplete attempt,
