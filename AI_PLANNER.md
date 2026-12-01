@@ -129,10 +129,15 @@ starts" or "strict halal" carry forward when the traveler comes back later.
 
 ## Timezones and sensible days
 
-- The draft includes the destination IANA timezone. The API also derives it from
-  geocoded coordinates with `tz-lookup`.
+- The draft includes the destination IANA timezone. The API validates it with
+  `Intl` and also derives a zone from geocoded coordinates with `tz-lookup`.
+- A single mis-geocoded stop cannot decide the trip clock: the API takes the
+  **majority zone across the stops**, falls back to the model timezone, and uses
+  the inlier centroid for destination coordinates. `medianPoint` is the fallback
+  when no destination coordinates exist.
 - Times are stored as UTC after converting from the destination timezone, so an
-  09:00 stop is really 09:00 locally.
+  09:00 stop is really 09:00 locally. The planner groups and formats in the trip
+  timezone, not the viewer's device timezone.
 - The itinerary is clamped to **07:00–22:30 local time**, sorted, and overlaps
   are removed. Fajr/sunrise experiences may start at 04:30.
 - Existing trips can be backfilled with `scripts/backfill-trip-timezones.ts`.
@@ -155,12 +160,22 @@ The budget is a costed plan, not just a total.
 
 ## Planner quality (Wanderlog-inspired)
 
-- **Verified places**: when the destination is known, the API pulls nearby
-  attractions, halal restaurants and mosques from the Places provider and gives
-  them to the model. The model is told to prefer those real names and addresses.
+- **Verified place catalogue**: when the destination is known, the API pulls
+  nearby attractions, halal leads and mosques from the Places provider and turns
+  them into `VerifiedPlace` records with the real `placeId`, coordinates,
+  category, rating, opening hours and a halal provenance field.
+- **IDs, not names**: the prompt lists each place as `[placeId] name | address`.
+  The model must return one of those IDs for attractions, food and mosques.
+  After generation, IDs are linked back to the catalogue; invented IDs are
+  cleared and become warnings instead of fake coordinates.
+- **Halal is separate**: a keyword search for "halal" produces
+  `halalStatus: "reported"`, never `"certified"`. Google Places does not certify
+  halal, so certification must come from a trusted source.
+- **Coordinates on activities**: applying a draft sets activity latitude and
+  longitude from the verified place, so travel times and map pins work.
 - **Exact prayer times**: when dates are selected, Aladhan prayer times for the
-  destination are included in the prompt, so Dhuhr/Asr/Maghrib/Isha breaks land
-  at the right local times.
+  destination are included in the prompt and applied deterministically after
+  generation.
 - **Route optimizer**: each day can be reordered with a nearest-neighbour +
   2-opt route, real travel estimates and a preview before applying. Start and
   end stops can be fixed.
@@ -170,6 +185,32 @@ The budget is a costed plan, not just a total.
   before they are added.
 - **Sane timeline**: 07:00–22:30 local, sorted, duplicate dates merged, no
   overlapping stops.
+
+## Validation and repair
+
+The API runs a deterministic validator after generation and again before apply.
+
+| Code | Severity | Meaning |
+| --- | --- | --- |
+| `INVALID_DATE` | error | A day is outside the trip or duplicated |
+| `INVALID_TIME` | error | Missing or reversed start/end time |
+| `ACTIVITY_OVERLAP` | error | Two stops overlap |
+| `TRAVEL_TIME_CONFLICT` | error | The gap is shorter than the real travel time + buffer |
+| `PLACE_NOT_VERIFIED` | error/warning | An invalid catalogue ID (error) or a free-text stop (warning) |
+| `OUTSIDE_OPENING_HOURS` | warning | The known opening hours do not cover the stop |
+| `PRAYER_CONFLICT` | warning | A stop overlaps a calculated prayer window |
+| `JUMMAH_CONFLICT` | error/warning | Friday has no Jummah (error) or a stop overlaps it (warning) |
+| `MISSING_RETURN_JOURNEY` | warning | The last day does not end with a departure/return leg |
+
+- The draft response includes `validation: { valid, errors, warnings, stats }`.
+- The web modal shows the first six issues, the verified-place count, and
+  disables **Create this trip** while errors remain.
+- Before saving, the API re-runs the checks. Critical errors return `422` with
+  the validation report; warnings do not block.
+- A deterministic repair pass keeps prayer blocks anchored, moves other stops
+  out of prayer windows, and inserts a 15-minute transfer gap before the
+  validator runs. The AI repair loop is the next layer.
+- Date suggestions are filtered to the future and to the same trip length.
 
 ## Safety rules
 
@@ -184,13 +225,20 @@ The budget is a costed plan, not just a total.
 - Applying a budget replaces the existing trip budget and skips duplicate
   expenses.
 - Bill images are processed in memory and are not stored.
-- The model is told not to invent bookings or precise coordinates.
+- The model is told not to invent bookings, coordinates or place IDs.
+- Applying a draft re-runs the deterministic validator; critical errors are
+  rejected even if the client was edited.
+- Halal status is never inferred from a Google Places keyword result as
+  certified.
 
 ## Tests
 
 ```bash
-# API schema and revision tests
-cd travel-planner-api && npm test
+# API schema, validator, catalogue, prayer and revision tests
+cd travel-planner-api && npm test        # 125 tests
+
+# Web planner and timezone tests
+cd travel-planner-web && npm test        # 24 tests
 
 # End-to-end draft + revision flow (no AI key needed; the draft is supplied)
 cd travel-planner-web && npx playwright test e2e/ai-planner.spec.ts
@@ -199,6 +247,9 @@ cd travel-planner-web && npx playwright test e2e/ai-planner.spec.ts
 ## Files
 
 - `travel-planner-api/src/lib/ai-schemas.ts` – zod schemas and types
+- `travel-planner-api/src/lib/place-catalogue.ts` – verified places, IDs, halal provenance
+- `travel-planner-api/src/lib/itinerary-validator.ts` – deterministic validation codes
+- `travel-planner-api/src/lib/ai-prayer.ts` – Jummah, prayer alignment and overlap repair
 - `travel-planner-api/src/services/ai-planner.ts` – generation, apply and provider selection
 - `travel-planner-api/src/routes/ai.ts` – authenticated routes and rate limit
 - `travel-planner-web/components/ai-trip-planner.tsx` – new-trip planner modal
