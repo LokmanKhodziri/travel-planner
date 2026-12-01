@@ -11,7 +11,8 @@ approves a draft, and every AI-proposed change is reviewed before it is applied.
 | Check availability | `GET /api/ai/status` | `{ configured, model }` |
 | Clarify context (optional API) | `POST /api/ai/trip-clarify` | Detected details and questions; the UI uses a free fixed brief instead |
 | Generate a draft | `POST /api/ai/trip-draft` | Title, dates, timezone, date ideas, activities and prayer/halal notes (one AI call) |
-| Estimate a budget | `POST /api/ai/trip-draft/budget` | Optional budget + expenses for a draft (one extra AI call) |
+| Estimate a budget | `POST /api/ai/trip-draft/budget` | Optional tiered budget, day allocation, expenses and advice (one extra AI call) |
+| Budget tiers | `GET /api/ai/budget-tiers` | Budget / Comfort / Luxury definitions |
 | Create the trip | `POST /api/ai/trip-draft/apply` | Creates the trip, locations, activities, budget and expenses |
 | Propose changes | `POST /api/ai/trips/:tripId/revise` | `add_activity`, `update_activity`, `delete_activity` operations |
 | Apply changes | `POST /api/ai/trips/:tripId/revise/apply` | Applies only the approved operations |
@@ -135,6 +136,22 @@ starts" or "strict halal" carry forward when the traveler comes back later.
 - The itinerary is clamped to **07:00–22:30 local time**, sorted, and overlaps
   are removed. Fajr/sunrise experiences may start at 04:30.
 - Existing trips can be backfilled with `scripts/backfill-trip-timezones.ts`.
+
+## Budget tiers and day allocation
+
+The budget is a costed plan, not just a total.
+
+| Tier | Transport | Stays | Food | Activities |
+| --- | --- | --- | --- | --- |
+| **Budget** | Public transport, walking and short Grab/Gojek rides; up to 1-2 budget flights | Hostels, guesthouses, 2-3 star | Halal street food, local eateries, groceries | Free or low-cost attractions, one paid highlight |
+| **Comfort** | Metro/taxi mix; rental car, high-speed rail or domestic flights where sensible | 4-star hotels or boutique stays | Mid-range halal restaurants, a few nice dinners | Paid attractions, a guided tour, one special experience |
+| **Luxury** | Private drivers, premium transfers, business-class flights | 5-star hotels or villas | Fine dining and premium halal restaurants | Private tours and premium experiences |
+
+- The traveller can set a **hard total cap** or a **per-day cap**; per-day is multiplied by the trip days.
+- The AI returns category budgets and itemized expenses. The API then splits the cap across days using activity load and the expenses on each day, and both category and day totals are scaled to the cap.
+- If the cap is below a realistic estimate, the response includes warnings and concrete trade-offs (public transport, free attractions, cheaper halal meals, a shorter day trip) instead of silently overspending.
+- The trip budget modal shows tier definitions, total, per-day allocation, warnings, suggestions and expenses before applying.
+- Budget generation stays **one AI call** and is optional.
 
 ## Planner quality (Wanderlog-inspired)
 
