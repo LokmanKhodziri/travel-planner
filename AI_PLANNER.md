@@ -23,7 +23,8 @@ The provider is detected from whichever key is set. Only one is needed.
 
 | Provider | Env var | Default model |
 | --- | --- | --- |
-| Google Gemini (recommended, free tier) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-2.5-flash` |
+| Google Gemini (free tier) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.1-flash-lite-preview` |
+| Groq (free tier, fast) | `GROQ_API_KEY` | `openai/gpt-oss-20b` |
 | Vercel AI Gateway | `AI_GATEWAY_API_KEY` | `anthropic/claude-haiku-5.5` |
 | OpenAI | `OPENAI_API_KEY` | `gpt-4o-mini` |
 | Anthropic | `ANTHROPIC_API_KEY` | `claude-haiku-4.5` |
@@ -31,8 +32,8 @@ The provider is detected from whichever key is set. Only one is needed.
 Optional overrides:
 
 ```bash
-AI_PROVIDER=google        # gateway | google | openai | anthropic
-AI_MODEL=gemini-2.5-flash # any model supported by the provider
+AI_PROVIDER=google        # gateway | google | openai | groq | anthropic
+AI_MODEL=gemini-3.1-flash-lite-preview # any model supported by the provider
 ```
 
 If no provider is configured the API returns `503` and the UI shows a clear
@@ -43,6 +44,17 @@ If no provider is configured the API returns `503` and the UI shows a clear
 1. Open <https://aistudio.google.com/apikey>.
 2. Create an API key. No credit card is required for the free tier.
 3. Add it to the API environment as `GOOGLE_GENERATIVE_AI_API_KEY`.
+4. Redeploy.
+
+Gemini's free tier is capacity-constrained and can return `503` during peak
+hours. The API tries several Gemini models in order and then returns a clear
+"AI is busy" message. For a reliable free option, use Groq instead.
+
+### Groq key
+
+1. Open <https://console.groq.com/keys>.
+2. Create a key. No credit card is required.
+3. Add it as `GROQ_API_KEY` and set `AI_MODEL=openai/gpt-oss-20b`.
 4. Redeploy.
 
 ## Safety rules
