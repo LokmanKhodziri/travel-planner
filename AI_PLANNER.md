@@ -17,6 +17,7 @@ approves a draft, and every AI-proposed change is reviewed before it is applied.
 | Suggest a budget | `POST /api/ai/trips/:tripId/expenses` | Budget and itemized expenses for an existing trip |
 | Apply a budget | `POST /api/ai/trips/:tripId/expenses/apply` | Replaces the budget and adds new expenses |
 | Scan a bill | `POST /api/ai/trips/:tripId/expenses/scan` | Reads a bill photo into title, amount, currency, date and category |
+| Parse bill text | `POST /api/ai/trips/:tripId/expenses/parse-text` | Reads pasted bill text when the photo scanner is busy |
 
 All routes require authentication. Revision routes require an editor role on the
 trip. AI calls are limited to **10 requests per minute**.
@@ -58,7 +59,8 @@ AI_VISION_MODEL=gemini-3.1-flash-lite # bill scanning; prefers a Google key
 Bill scanning needs a vision-capable provider. Google Gemini is used when
 `GOOGLE_GENERATIVE_AI_API_KEY` is set; OpenAI, Anthropic and the Gateway are
 also supported. The image is sent to the provider and is **not stored** by
-Musafir-Go.
+Musafir-Go. The scanner retries several vision models, and the expense form also
+accepts pasted bill text so a busy vision provider never blocks expense entry.
 
 If no provider is configured the API returns `503` and the UI shows a clear
 "not configured" notice instead of failing silently.
