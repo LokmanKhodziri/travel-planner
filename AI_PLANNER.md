@@ -23,7 +23,7 @@ The provider is detected from whichever key is set. Only one is needed.
 
 | Provider | Env var | Default model |
 | --- | --- | --- |
-| Google Gemini (free tier) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.1-flash-lite-preview` |
+| Google Gemini (free tier) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.1-flash-lite` |
 | Groq (free tier, fast) | `GROQ_API_KEY` | `openai/gpt-oss-20b` |
 | Vercel AI Gateway | `AI_GATEWAY_API_KEY` | `anthropic/claude-haiku-5.5` |
 | OpenAI | `OPENAI_API_KEY` | `gpt-4o-mini` |
@@ -33,7 +33,7 @@ Optional overrides:
 
 ```bash
 AI_PROVIDER=google        # gateway | google | openai | groq | anthropic
-AI_MODEL=gemini-3.1-flash-lite-preview # any model supported by the provider
+AI_MODEL=gemini-3.1-flash-lite # any model supported by the provider
 ```
 
 If no provider is configured the API returns `503` and the UI shows a clear
