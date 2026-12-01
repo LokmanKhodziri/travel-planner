@@ -18,6 +18,8 @@ approves a draft, and every AI-proposed change is reviewed before it is applied.
 | Apply a budget | `POST /api/ai/trips/:tripId/expenses/apply` | Replaces the budget and adds new expenses |
 | Scan a bill | `POST /api/ai/trips/:tripId/expenses/scan` | Reads a bill photo into title, amount, currency, date and category |
 | Parse bill text | `POST /api/ai/trips/:tripId/expenses/parse-text` | Reads pasted bill text when the photo scanner is busy |
+| Optimize a day | `POST /api/trips/:tripId/activities/optimize-day` | Reorders a day for the shortest route with travel times |
+| Apply a route | `POST /api/trips/:tripId/activities/optimize-day/apply` | Saves the previewed order and times |
 
 All routes require authentication. Revision routes require an editor role on the
 trip. AI calls are limited to **10 requests per minute**.
@@ -99,6 +101,24 @@ starts" or "strict halal" carry forward when the traveler comes back later.
 - The itinerary is clamped to **07:00–22:30 local time**, sorted, and overlaps
   are removed. Fajr/sunrise experiences may start at 04:30.
 - Existing trips can be backfilled with `scripts/backfill-trip-timezones.ts`.
+
+## Planner quality (Wanderlog-inspired)
+
+- **Verified places**: when the destination is known, the API pulls nearby
+  attractions, halal restaurants and mosques from the Places provider and gives
+  them to the model. The model is told to prefer those real names and addresses.
+- **Exact prayer times**: when dates are selected, Aladhan prayer times for the
+  destination are included in the prompt, so Dhuhr/Asr/Maghrib/Isha breaks land
+  at the right local times.
+- **Route optimizer**: each day can be reordered with a nearest-neighbour +
+  2-opt route, real travel estimates and a preview before applying. Start and
+  end stops can be fixed.
+- **Travel gaps**: the planner shows time and distance between stops and can add
+  travel buffers to the schedule.
+- **Opening hours**: recommended places are checked against the selected day
+  before they are added.
+- **Sane timeline**: 07:00–22:30 local, sorted, duplicate dates merged, no
+  overlapping stops.
 
 ## Safety rules
 
