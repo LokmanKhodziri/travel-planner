@@ -27,6 +27,7 @@ The development web domain is attached to the Vercel project
 - [x] Render `musafir-go-api-dev` service created and healthy
 - [x] `/backend` proxy verified through the dev web domain
 - [x] Dev admin login and dev database verified
+- [ ] **Database isolation correction** — see the warning below
 
 Verified on 1 December 2026:
 
@@ -39,6 +40,29 @@ GET https://musafirgo-dev.lokmankhodziri.com/backend/api/trips     -> 12 dev tri
 
 The dev response reports `service: musafir-go-api` and
 `version: development`, so it is not production.
+
+## Critical: verify the dev database host
+
+The Render dev service must point at the Neon **dev** branch, not production.
+
+| Environment | Neon host |
+|---|---|
+| Development | `ep-wild-forest-a1z70rn4-pooler.ap-southeast-1.aws.neon.tech` |
+| Production | `ep-damp-credit-a1mgdrz9-pooler.ap-southeast-1.aws.neon.tech` |
+
+If the dev service `DATABASE_URL` contains `ep-damp-credit-a1mgdrz9`, it is
+using production data. Replace it with the pooled dev URL from
+`.env.dev.local` and redeploy the dev API immediately.
+
+Check from the workspace:
+
+```bash
+grep '^DATABASE_URL=' .env.dev.local
+```
+
+The host must start with `ep-wild-forest-a1z70rn4`.
+
+Never run dev tests against the dev domain until this host is corrected.
 
 ## Branch workflow
 
