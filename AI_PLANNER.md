@@ -9,8 +9,9 @@ approves a draft, and every AI-proposed change is reviewed before it is applied.
 | Action | Endpoint | Result |
 | --- | --- | --- |
 | Check availability | `GET /api/ai/status` | `{ configured, model }` |
-| Clarify context | `POST /api/ai/trip-clarify` | Detected details and questions about prayer, halal food and pace |
-| Generate a draft | `POST /api/ai/trip-draft` | Title, dates, timezone, date ideas, activities, prayer/halal notes, budget and expenses |
+| Clarify context (optional API) | `POST /api/ai/trip-clarify` | Detected details and questions; the UI uses a free fixed brief instead |
+| Generate a draft | `POST /api/ai/trip-draft` | Title, dates, timezone, date ideas, activities and prayer/halal notes (one AI call) |
+| Estimate a budget | `POST /api/ai/trip-draft/budget` | Optional budget + expenses for a draft (one extra AI call) |
 | Create the trip | `POST /api/ai/trip-draft/apply` | Creates the trip, locations, activities, budget and expenses |
 | Propose changes | `POST /api/ai/trips/:tripId/revise` | `add_activity`, `update_activity`, `delete_activity` operations |
 | Apply changes | `POST /api/ai/trips/:tripId/revise/apply` | Applies only the approved operations |
@@ -24,19 +25,52 @@ approves a draft, and every AI-proposed change is reviewed before it is applied.
 All routes require authentication. Revision routes require an editor role on the
 trip. AI calls are limited to **10 requests per minute**.
 
-## Clarifying questions
+## Call and cost budget
 
-The new-trip wizard asks before planning:
+The default new-trip flow is **one AI call**:
+
+1. The UI shows a free, fixed trip brief: prayer style, halal food, purpose,
+   pace, budget style, travellers and notes.
+2. The prompt, pasted plan and brief go into a single itinerary call.
+3. A budget is optional. It is generated only when the traveler presses
+   **Estimate budget** (one extra call).
+
+The AI-generated clarify call was removed from the UI; the
+`/api/ai/trip-clarify` endpoint remains for API users who want it.
+
+Caching and call controls:
+
+- Identical drafts, revisions, budgets, expense suggestions and bill scans are
+  cached and single-flighted.
+- TTLs: draft 30m, budget 15m, revision 10m, clarify 30m, bill scan 10m.
+- Verified places are capped at 8, pasted context at 6,000 characters and
+  vision attempts at 5 per scan.
+- Successful calls log `AI usage` with scope, provider, model and token counts.
+
+Typical usage per trip:
+
+| Action | AI calls |
+| --- | --- |
+| New trip without a budget | **1** |
+| New trip with a budget | **2** |
+| AI edit | **1** (cached for the same instruction and itinerary) |
+| AI budget on an existing trip | **1** (cached) |
+| Bill photo | **1** (cached by image hash) |
+| Bill text | **1** (cached) |
+
+### Clarifying questions
+
+The trip brief asks:
 
 - **Prayer style**: pray on time, jamak/qasar while travelling, or mix.
 - **Halal food**: strict halal, halal preferred, or no restriction.
-- **Surau/mosque and Jummah**: whether the plan needs prayer stops or a specific mosque.
+- **Surau/mosque and Jummah**: whether the plan needs prayer stops.
 - **Purpose and pace**: family, business, Umrah, honeymoon, relaxed or packed.
 - **Anything else**: mobility, children, allergies, a must-see place.
 
-Paste an itinerary from another AI and the assistant keeps its structure, detects
-what is already known, and asks only for the gaps. The draft request accepts
-`context` and `answers`, so pasted plans are preserved instead of restarted.
+Paste an itinerary from another AI and the assistant keeps its structure and
+fills the gaps. The draft request accepts `context` and `answers`, so pasted
+plans are preserved instead of restarted.
 
 ## Configuration
 
