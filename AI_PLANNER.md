@@ -24,7 +24,7 @@ The provider is detected from whichever key is set. Only one is needed.
 | Provider | Env var | Default model |
 | --- | --- | --- |
 | Google Gemini (free tier) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.1-flash-lite` |
-| Groq (free tier, fast) | `GROQ_API_KEY` | `openai/gpt-oss-20b` |
+| Groq (free tier, fast) | `GROQ_API_KEY` | `qwen/qwen3.8-27b` |
 | Vercel AI Gateway | `AI_GATEWAY_API_KEY` | `anthropic/claude-haiku-5.5` |
 | OpenAI | `OPENAI_API_KEY` | `gpt-4o-mini` |
 | Anthropic | `ANTHROPIC_API_KEY` | `claude-haiku-4.5` |
@@ -54,7 +54,7 @@ hours. The API tries several Gemini models in order and then returns a clear
 
 1. Open <https://console.groq.com/keys>.
 2. Create a key. No credit card is required.
-3. Add it as `GROQ_API_KEY` and set `AI_MODEL=openai/gpt-oss-20b`.
+3. Add it as `GROQ_API_KEY` and set `AI_MODEL=qwen/qwen3.8-27b`.
 4. Redeploy.
 
 ## Safety rules
