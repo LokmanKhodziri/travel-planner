@@ -177,9 +177,9 @@ The budget is a costed plan, not just a total.
   using the same catalogue and prayer rows. Titles are normalised to the real
   trip length; a partial plan cannot masquerade as a complete one.
 - **Provider limits**: Groq's free tier caps input + output at 8k tokens per
-  minute. Drafts use a smaller completion budget and fall back to Gemini when
-  configured; missing days are filled with small day calls instead of retrying
-  the whole itinerary.
+  minute. Drafts use 2-3 main activities and at most 4 entries per day, a
+  smaller completion budget, and fall back to Gemini when configured; missing
+  days are filled with small day calls instead of retrying the whole itinerary.
 - **Halal is separate**: a keyword search for "halal" produces
   `halalStatus: "reported"`, never `"certified"`. Google Places does not certify
   halal, so certification must come from a trusted source.
@@ -251,7 +251,7 @@ The API runs a deterministic validator after generation and again before apply.
 
 ```bash
 # API schema, validator, catalogue, prayer and revision tests
-cd travel-planner-api && npm test        # 128 tests
+cd travel-planner-api && npm test        # 130 tests
 
 # Web planner and timezone tests
 cd travel-planner-web && npm test        # 24 tests
