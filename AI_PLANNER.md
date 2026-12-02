@@ -167,7 +167,19 @@ The budget is a costed plan, not just a total.
 - **IDs, not names**: the prompt lists each place as `[placeId] name | address`.
   The model must return one of those IDs for attractions, food and mosques.
   After generation, IDs are linked back to the catalogue; invented IDs are
-  cleared and become warnings instead of fake coordinates.
+  cleared. Generic stops such as “Museum Visit” or “Breakfast (Halal)” are
+  grounded in the closest verified place of the same kind by name/category
+  keywords, without reusing a place.
+- **Destination is required**: the UI asks for a destination before generating.
+  Legacy clients that omit it are grounded from the model destination after
+  generation, but the preferred path is an explicit destination.
+- **Complete dates**: if the model omits a date, focused day calls fill the gap
+  using the same catalogue and prayer rows. Titles are normalised to the real
+  trip length; a partial plan cannot masquerade as a complete one.
+- **Provider limits**: Groq's free tier caps input + output at 8k tokens per
+  minute. Drafts use a smaller completion budget and fall back to Gemini when
+  configured; missing days are filled with small day calls instead of retrying
+  the whole itinerary.
 - **Halal is separate**: a keyword search for "halal" produces
   `halalStatus: "reported"`, never `"certified"`. Google Places does not certify
   halal, so certification must come from a trusted source.
@@ -207,6 +219,10 @@ The API runs a deterministic validator after generation and again before apply.
   disables **Create this trip** while errors remain.
 - Before saving, the API re-runs the checks. Critical errors return `422` with
   the validation report; warnings do not block.
+- A plan with a verified catalogue but **no verified stops** is an error, so an
+  entirely ungrounded itinerary cannot be saved.
+- Missing dates inside the trip range are errors. The API tries focused day
+  calls before returning the draft.
 - A deterministic repair pass keeps prayer blocks anchored, moves other stops
   out of prayer windows, and inserts a 15-minute transfer gap before the
   validator runs. The AI repair loop is the next layer.
@@ -235,7 +251,7 @@ The API runs a deterministic validator after generation and again before apply.
 
 ```bash
 # API schema, validator, catalogue, prayer and revision tests
-cd travel-planner-api && npm test        # 125 tests
+cd travel-planner-api && npm test        # 128 tests
 
 # Web planner and timezone tests
 cd travel-planner-web && npm test        # 24 tests
